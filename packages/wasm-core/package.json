@@ -1,0 +1,56 @@
+{
+  "name": "@iron-atoms/wasm-core",
+  "version": "1.0.0",
+  "description": "Zero-dependency <64KB Rust/WASM edge runtime (Bellman DP, Cliff Bisection, Tarjan SCC Paradox Auditor, Ville E-Process, Hosking-Wallis EVT Shield) with full TypeScript declarations for Node.js, Browsers & Cloudflare Workers",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "wasm",
+    "webassembly",
+    "edge",
+    "cloudflare-workers",
+    "bellman-dp",
+    "tarjan-scc",
+    "evt",
+    "e-process",
+    "zero-dependency",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "./dist/iron_atoms_wasm.mjs",
+  "types": "./dist/iron_atoms_wasm.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/iron_atoms_wasm.d.mts",
+      "import": "./dist/iron_atoms_wasm.mjs"
+    },
+    "./wasm": "./dist/iron_atoms_core.wasm",
+    "./cf-worker": {
+      "types": "./dist/cf_worker.d.ts",
+      "import": "./dist/cf_worker.js"
+    }
+  },
+  "files": [
+    "dist/iron_atoms_core.wasm",
+    "dist/iron_atoms_wasm.mjs",
+    "dist/iron_atoms_wasm.d.mts",
+    "dist/iron_atoms_wasm.d.ts",
+    "dist/cf_worker.js",
+    "dist/cf_worker.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/verify_wasm_e2e.mjs && node test/verify_types.mjs",
+    "test:wasm": "node test/verify_wasm_e2e.mjs",
+    "test:types": "node test/verify_types.mjs"
+  },
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iron-atoms/iron-atoms.git",
+    "directory": "packages/wasm-core"
+  }
+}

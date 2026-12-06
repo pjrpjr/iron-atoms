@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iron-atoms-core"
+version = "1.0.0"
+description = "Zero-dependency mathematical micro-kernels (Atoms 1-7), <64KB Rust/WASM edge runtime assets, and pure-stdlib Python/MCP SDK"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Iron Atoms Contributors" }
+]
+keywords = [
+  "optimization",
+  "dynamic-programming",
+  "formal-verification",
+  "optimal-transport",
+  "causal-inference",
+  "evt",
+  "ast-security",
+  "webassembly",
+  "mcp",
+  "zero-dependency",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Security",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/iron-atoms/iron-atoms"
+Repository = "https://github.com/iron-atoms/iron-atoms"
+Issues = "https://github.com/iron-atoms/iron-atoms/issues"
+
+[project.scripts]
+iron-atoms-core = "iron_atoms_core.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+iron_atoms_core = [
+  "assets/*.json",
+  "assets/wasm/*",
+]

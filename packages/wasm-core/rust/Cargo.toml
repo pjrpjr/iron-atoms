@@ -1,0 +1,17 @@
+[package]
+name = "iron_atoms_core"
+version = "1.0.0"
+edition = "2021"
+description = "Zero-dependency no_std WASM edge core for Iron Atoms A1, A2, A4"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

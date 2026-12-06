@@ -1,0 +1,2 @@
+8d03db5cf71bd0f5d7ff159260bf89c0492d72c8204980f1dacd43f5a157db3b  iron_atoms_core-1.0.0-py3-none-any.whl
+51797c6aae26af1eea0e71ad0a72865eb37f0d06fe7943bc6ac9a49a5c4ad38e  iron_atoms_core-1.0.0.tar.gz

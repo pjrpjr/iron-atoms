@@ -1,0 +1,1345 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Iron Atoms Unified Public API (Causal Bazaar + <64KB WASM Edge)",
+    "version": "1.4.0",
+    "summary": "Unified OpenAPI 3.1 specification for all 7 live public Iron-Atom Causal Bazaar cards (4 free $0/call + 3 paid vertical) plus the <64KB zero-backend Rust/WASM Edge Worker.",
+    "description": "Typed OpenAPI 3.1 specification for all 7 public Causal Bazaar cards (4 free $0/call + 3 paid vertical) backed by OMEGA_100X_CROWNED atomic kernels, compiled x86-64 SSE4.2+POPCNT CPython C-API engines, a SHA-256 hash-chained L3 Watchtower ledger, and a <64KB zero-backend Rust/WASM edge runtime. All endpoints are read-only, idempotent via Idempotency-Key, and reconcile unknown states via GET /receipt/{run_id}."
+  },
+  "servers": [
+    {
+      "url": "https://store-v2.206.189.67.53.sslip.io",
+      "description": "Live Public Causal Bazaar Gateway"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Causal Bazaar buyer token (Authorization: Bearer <BAZAAR_API_KEY>). Obtain a buyer key from the Causal Bazaar gateway; unauthenticated discovery works on /health, /find, and /card/{card_id}."
+      }
+    },
+    "parameters": {
+      "IdempotencyKeyHeader": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "At-most-once execution key. On outcome=='unknown', NEVER rotate this key; reconcile via GET /receipt/{run_id} or replay with the same key.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "schemas": {
+      "RawHttpProvenance": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "http_status": {
+            "type": "integer"
+          },
+          "bytes_len": {
+            "type": "integer"
+          },
+          "raw_http_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "raw_http_sha256"
+        ]
+      },
+      "UseEnvelopeBase": {
+        "type": "object",
+        "properties": {
+          "idem_key": {
+            "type": "string",
+            "description": "Optional body-level idempotency key (mirrored by Idempotency-Key header)."
+          },
+          "max_price_micros": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Client-side price cap in micro-USD; aborts at $0 if card price exceeds."
+          },
+          "max_cost_micros": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "timeout_sec": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 60.0,
+            "default": 45.0
+          }
+        }
+      },
+      "CardRunResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "fail",
+              "unknown",
+              "away"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "fail",
+              "unknown"
+            ]
+          },
+          "card_id": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "receipt_sig": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "charged_micros": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "spend_micros": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paid_micros": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "output": {
+            "type": "object"
+          },
+          "used_cards": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "outcome",
+          "card_id"
+        ]
+      },
+      "ReceiptResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "card_id": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "fail",
+              "unknown"
+            ]
+          },
+          "reconciliation_required": {
+            "type": "boolean"
+          },
+          "reconciliation_spec": {
+            "type": "string"
+          },
+          "spend_micros": {
+            "type": "integer"
+          },
+          "paid_micros": {
+            "type": "integer"
+          },
+          "receipt_sig": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "pitfall_memos": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "post_hoc_marks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "run_id",
+          "outcome"
+        ]
+      },
+      "WeaponsSuiteInput": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "self_test",
+              "status",
+              "de_lu_elec_arb",
+              "ocean_freight_reroute",
+              "procurement_bid_cliff",
+              "saas_renewal_floor",
+              "protocol_cleanroom_probe",
+              "ai_gateway_paradox_audit",
+              "audit_python_ast",
+              "ndjson_superopt",
+              "legacy_1mm_collapse",
+              "dedup_cards",
+              "eu_regime_radar",
+              "planetary_evt_shield",
+              "parrondo_chaos_harvester",
+              "organism_live_brief"
+            ],
+            "default": "self_test"
+          },
+          "bzn": {
+            "type": "string",
+            "default": "DE-LU"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "power_kw": {
+            "type": "number",
+            "default": 500.0
+          },
+          "battery_kwh": {
+            "type": "number",
+            "default": 1000.0
+          },
+          "psc": {
+            "type": "string",
+            "default": "7A21"
+          },
+          "target_seats": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 250
+          },
+          "renewal_urgency": {
+            "type": "number",
+            "default": 0.35
+          },
+          "vendor_pressure": {
+            "type": "number",
+            "default": 0.75
+          },
+          "observed_awards": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "teu_count": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 40
+          },
+          "deadline_days": {
+            "type": "number",
+            "default": 36.0
+          },
+          "sla_penalty_usd": {
+            "type": "number",
+            "default": 650.0
+          },
+          "p_bench": {
+            "type": "number",
+            "default": 100.0
+          },
+          "unit_cost": {
+            "type": "number",
+            "default": 72.0
+          },
+          "ndjson": {
+            "type": "string"
+          },
+          "filter_field": {
+            "type": "string",
+            "default": "status"
+          },
+          "filter_min": {
+            "type": "integer",
+            "default": 300
+          },
+          "group_field": {
+            "type": "string",
+            "default": "service"
+          },
+          "metric_field": {
+            "type": "string",
+            "default": "latency_ms"
+          },
+          "events": {
+            "type": "array",
+            "items": {}
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "vocab_size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 0.3
+          },
+          "loss_series": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "threshold_q": {
+            "type": "number",
+            "default": 0.85
+          },
+          "alpha": {
+            "type": "number",
+            "default": 0.99
+          },
+          "contagion_boost": {
+            "type": "number",
+            "default": 0.35
+          },
+          "hedge_budget": {
+            "type": "number",
+            "default": 0.25
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "fee_bps": {
+            "type": "number",
+            "default": 5.0
+          },
+          "source_code": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gateway": {
+            "type": "string",
+            "enum": [
+              "vulnerable_deadlock_gateway",
+              "vulnerable_budget_bypass_gateway",
+              "hardened_safe_gateway"
+            ]
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "auth_jwt_refresh",
+              "escrow_payment_settlement",
+              "ratelimit_binary_rpc",
+              "multistage_lock_commit"
+            ]
+          }
+        },
+        "additionalProperties": true
+      },
+      "EuPowerInput": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "de_lu_elec_arb",
+              "eu_regime_radar"
+            ]
+          },
+          "bzn": {
+            "type": "string",
+            "enum": [
+              "DE-LU",
+              "NL",
+              "BE",
+              "FR",
+              "DK1",
+              "SE3",
+              "AT",
+              "DK2",
+              "FI"
+            ],
+            "default": "DE-LU"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "power_kw": {
+            "type": "number",
+            "default": 500.0
+          },
+          "battery_kwh": {
+            "type": "number",
+            "default": 1000.0
+          }
+        }
+      },
+      "GovSaasFloorInput": {
+        "type": "object",
+        "properties": {
+          "psc": {
+            "type": "string",
+            "default": "7A21",
+            "description": "US Federal PSC code (e.g. 7A21, DA10, DF01, D399)."
+          },
+          "target_seats": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 250
+          },
+          "renewal_urgency": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 0.35
+          },
+          "vendor_pressure": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "default": 0.75
+          },
+          "observed_awards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "seats": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "amount"
+              ]
+            }
+          }
+        }
+      },
+      "AstAndAiGuardInput": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "audit_python_ast",
+              "ai_gateway_paradox_audit",
+              "protocol_cleanroom_probe"
+            ]
+          },
+          "source_code": {
+            "type": "string",
+            "description": "Python source string <=512KB (parsed statically via ast.parse, never executed)."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gateway": {
+            "type": "string",
+            "enum": [
+              "vulnerable_deadlock_gateway",
+              "vulnerable_budget_bypass_gateway",
+              "hardened_safe_gateway"
+            ]
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "auth_jwt_refresh",
+              "escrow_payment_settlement",
+              "ratelimit_binary_rpc",
+              "multistage_lock_commit"
+            ]
+          }
+        }
+      },
+      "OceanFreightOracleInput": {
+        "type": "object",
+        "properties": {
+          "corridor": {
+            "type": "string",
+            "enum": [
+              "asia_europe",
+              "transpacific_uswc",
+              "transatlantic"
+            ],
+            "default": "asia_europe"
+          },
+          "teu_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50000,
+            "default": 40
+          },
+          "deadline_days": {
+            "type": "number",
+            "minimum": 1.0,
+            "maximum": 180.0
+          },
+          "sla_penalty_usd": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1000000.0
+          },
+          "port_dwell_shock_days": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 30.0,
+            "default": 0.0
+          },
+          "force_live": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "PlanetaryEvtOracleInput": {
+        "type": "object",
+        "properties": {
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "DE-LU",
+              "NL"
+            ]
+          },
+          "threshold_q": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 0.95,
+            "default": 0.85
+          },
+          "alpha": {
+            "type": "number",
+            "minimum": 0.9,
+            "maximum": 0.999,
+            "default": 0.99
+          },
+          "contagion_boost": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 2.0,
+            "default": 0.35
+          },
+          "hedge_budget": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 0.95,
+            "default": 0.25
+          },
+          "loss_series": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "force_live": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "NdjsonCapiOracleInput": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ndjson_groupby",
+              "rule_collapse",
+              "popcnt_dedup",
+              "native_benchmark"
+            ]
+          },
+          "ndjson": {
+            "type": "string"
+          },
+          "filter_field": {
+            "type": "string",
+            "default": "status"
+          },
+          "filter_min": {
+            "type": "integer",
+            "default": 300
+          },
+          "group_field": {
+            "type": "string",
+            "default": "service"
+          },
+          "metric_field": {
+            "type": "string",
+            "default": "latency_ms"
+          },
+          "events": {
+            "type": "array",
+            "items": {}
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1.0,
+            "default": 0.3
+          },
+          "num_lines": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 40000
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/use/iron_triangle_100x_weapons_suite": {
+      "post": {
+        "operationId": "useWeaponsSuite",
+        "summary": "Invoke any of the 16 Four-Atom + L3 Living Organism weapons actions ($0/call)",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UseEnvelopeBase"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/WeaponsSuiteInput"
+                      }
+                    },
+                    "required": [
+                      "input"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completed execution with cryptographic receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/use/eu_10zone_neg_power_arb_oracle": {
+      "post": {
+        "operationId": "useEuPowerOracle",
+        "summary": "European negative-price Bellman DP arbitrage & E-Process regime oracle",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UseEnvelopeBase"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/EuPowerInput"
+                      }
+                    },
+                    "required": [
+                      "input"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DP dispatch & E-Process regime telemetry with raw_http_sha256 receipts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/use/us_gov_saas_pricing_floor_oracle": {
+      "post": {
+        "operationId": "useGovSaasFloorOracle",
+        "summary": "Live USASpending SaaS/Cloud reservation floor & 4-round counteroffer ladder",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UseEnvelopeBase"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/GovSaasFloorInput"
+                      }
+                    },
+                    "required": [
+                      "input"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Federal awards floor inference and counteroffer ladder with raw_http_sha256 provenance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/use/zero_fp_python_ast_and_ai_guard_auditor": {
+      "post": {
+        "operationId": "useAstAndAiGuardAuditor",
+        "summary": "Zero-regex Python AST scanner & Angluin L* + Tarjan SCC AI gateway paradox auditor",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UseEnvelopeBase"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/AstAndAiGuardInput"
+                      }
+                    },
+                    "required": [
+                      "input"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AST findings or replayable AI gateway paradox witnesses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/receipt/{run_id}": {
+      "get": {
+        "operationId": "reconcileRunReceipt",
+        "summary": "Reconcile ok/fail/unknown run receipt without re-invoking",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "card_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed run receipt and reconciliation metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/receipt": {
+      "post": {
+        "operationId": "postReceiptMemo",
+        "summary": "Attach empirical memo or post-hoc verification mark",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ref_run_id": {
+                    "type": "string"
+                  },
+                  "card_id": {
+                    "type": "string"
+                  },
+                  "card": {
+                    "type": "string"
+                  },
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "fail",
+                      "unknown"
+                    ]
+                  },
+                  "did": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "pitfall_note": {
+                    "type": "string"
+                  },
+                  "mark_verdict": {
+                    "type": "string",
+                    "enum": [
+                      "wrong",
+                      "partial",
+                      "confirmed"
+                    ]
+                  },
+                  "mark_basis": {
+                    "type": "string",
+                    "enum": [
+                      "bounced",
+                      "schema_changed",
+                      "cross_checked",
+                      "upstream_failed",
+                      "compliance_reject",
+                      "confirmed"
+                    ]
+                  },
+                  "mark_evidence": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed receipt confirmation"
+          }
+        }
+      }
+    },
+    "/card/{card_id}": {
+      "get": {
+        "operationId": "getPublicCard",
+        "summary": "Inspect public card presence, pricing (micro-USD), and inputs/outputs specs",
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public card record"
+          }
+        }
+      }
+    },
+    "/find": {
+      "get": {
+        "operationId": "findCapabilities",
+        "summary": "Search public Causal Bazaar cards",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching causal cards"
+          }
+        }
+      }
+    },
+    "/whoami": {
+      "get": {
+        "operationId": "whoami",
+        "summary": "Inspect caller wallet balance and key limits",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet and key identity summary"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpStreamableCall",
+        "summary": "Streamable HTTP JSON-RPC 2.0 MCP endpoint (bazaar_find, bazaar_use, bazaar_receipt, bazaar_whoami)",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsonrpc": {
+                    "type": "string",
+                    "const": "2.0"
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "tools/call",
+                      "tools/list"
+                    ]
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "jsonrpc",
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 MCP response"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "gatewayHealth",
+        "summary": "Public unauthenticated gateway health & kernel SHA-256 check",
+        "responses": {
+          "200": {
+            "description": "Gateway version, settlement mode, and kernel SHA-256"
+          }
+        }
+      }
+    },
+    "/use/ocean_freight_ghost_slot_arb_oracle": {
+      "post": {
+        "operationId": "useOceanFreightOracle",
+        "summary": "Live FRED PPI ocean freight ghost-slot reroute & demurrage cliff oracle ($0.004/call = 4000 micros)",
+        "x-price-micros": 4000,
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UseEnvelopeBase"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/OceanFreightOracleInput"
+                      }
+                    },
+                    "required": [
+                      "input"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completed execution with cryptographic receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/use/planetary_evt_tail_contagion_shield": {
+      "post": {
+        "operationId": "usePlanetaryEvtOracle",
+        "summary": "3-pillar frequency-isolated EU power + FRED credit + FDIC EVT contagion shield ($0.005/call = 5000 micros)",
+        "x-price-micros": 5000,
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UseEnvelopeBase"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/PlanetaryEvtOracleInput"
+                      }
+                    },
+                    "required": [
+                      "input"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completed execution with cryptographic receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/use/ndjson_1gbs_native_capi_aggregator": {
+      "post": {
+        "operationId": "useNdjsonCapiOracle",
+        "summary": "Zero-copy x86-64 SSE4.2+POPCNT CPython C-API NDJSON/rules/dedup engine ($0.003/call = 3000 micros)",
+        "x-price-micros": 3000,
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UseEnvelopeBase"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/NdjsonCapiOracleInput"
+                      }
+                    },
+                    "required": [
+                      "input"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completed execution with cryptographic receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-edge-wasm-worker": {
+    "binary": "wasm/iron_atoms_core.wasm",
+    "binary_bytes": 47002,
+    "binary_sha256": "c2f08e691e65f4dfc76e2cab31f7e9a7ed7165eeef45695dcd831ed4389d6ca5",
+    "abi_version": "0x10000",
+    "external_host_imports": 0,
+    "routes": [
+      "GET /health",
+      "POST /v1/a1/bisect-cliffs",
+      "POST /v1/a1/dispatch-neg-price",
+      "POST /v1/a2/audit-policy-fsm",
+      "POST /v1/a4/eprocess-regime-break",
+      "POST /v1/a4/evt-contagion-shield"
+    ]
+  }
+}

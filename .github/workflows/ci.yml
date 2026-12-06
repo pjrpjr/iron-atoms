@@ -1,0 +1,100 @@
+name: Iron Atoms Multi-Package CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-ast-gate:
+    name: Secret, Private-Path & Atom-2 AST Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run full secret, private-path & Atom-2 Pure-AST audit
+        run: |
+          python3 -W error::ResourceWarning scripts/release_security_audit.py --root . --strict
+
+  python-package-ci:
+    name: Python iron-atoms-core (Py ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    needs: security-and-ast-gate
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build wheel & sdist (PEP 517, setuptools>=77.0.3)
+        run: |
+          python3 -m pip install --upgrade pip build "setuptools>=77.0.3"
+          python3 -m build --no-isolation packages/iron-atoms-core --outdir dist_ci
+      - name: Install wheel in clean isolated venv (zero runtime deps)
+        run: |
+          python3 -m venv /tmp/venv_wheel
+          /tmp/venv_wheel/bin/python -m pip install --no-index --no-deps dist_ci/iron_atoms_core-*.whl
+          /tmp/venv_wheel/bin/iron-atoms-core doctor
+          /tmp/venv_wheel/bin/iron-atoms-core wasm-verify --binary-only
+          /tmp/venv_wheel/bin/python -W error::ResourceWarning -m unittest discover -s packages/iron-atoms-core/tests -v
+      - name: Verify sdist clean build & install (offline --no-build-isolation)
+        run: |
+          python3 -m venv /tmp/venv_sdist
+          /tmp/venv_sdist/bin/python -m pip install "setuptools>=77.0.3"
+          /tmp/venv_sdist/bin/python -m pip install --no-build-isolation --no-deps dist_ci/iron_atoms_core-*.tar.gz
+          /tmp/venv_sdist/bin/python -W error::ResourceWarning -c "import iron_atoms_core as iac; assert len(iac.ATOM_REGISTRY) == 7; print(iac.__version__)"
+      - name: Audit built wheel and sdist archives for leaks
+        run: |
+          python3 -W error::ResourceWarning scripts/release_security_audit.py --root . --archives-dir dist_ci --strict
+
+  wasm-npm-package-ci:
+    name: Node @iron-atoms/wasm-core (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    needs: security-and-ast-gate
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Verify npm pack dry-run, WASM E2E & TypeScript declarations (tsc nodenext + bundler)
+        working-directory: packages/wasm-core
+        run: |
+          npm pack --dry-run
+          npm test
+          npx --yes -p typescript tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext --lib es2022,dom --skipLibCheck test/typecheck_fixture.ts
+          npx --yes -p typescript tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --skipLibCheck test/typecheck_fixture.ts
+
+  sota-benchmark-repro:
+    name: One-Click SOTA Benchmark Verification
+    runs-on: ubuntu-latest
+    needs: [python-package-ci, wasm-npm-package-ci]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Build wheel, install cleanly & run reproducible SOTA benchmark suite
+        run: |
+          python3 -m pip install --upgrade pip build "setuptools>=77.0.3"
+          python3 -m build --no-isolation packages/iron-atoms-core --outdir /tmp/dist_bench
+          python3 -m venv /tmp/venv_bench
+          /tmp/venv_bench/bin/python -m pip install --no-index --no-deps /tmp/dist_bench/iron_atoms_core-*.whl
+          /tmp/venv_bench/bin/python -W error::ResourceWarning benchmarks/reproduce_sota_benchmarks.py --mode quick --json-out /tmp/sota_ci_report.json
+          cat /tmp/sota_ci_report.json

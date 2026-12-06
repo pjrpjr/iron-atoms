@@ -1,0 +1,638 @@
+{
+  "schema_version": "1.4.0",
+  "protocol": "model-context-protocol",
+  "mcp_endpoint": "https://store-v2.206.189.67.53.sslip.io/mcp",
+  "transport": "streamable-http",
+  "auth": {
+    "header": "Authorization",
+    "scheme": "Bearer",
+    "env_var": "BAZAAR_API_KEY"
+  },
+  "mcp_client_config_example": {
+    "mcpServers": {
+      "causal-bazaar-iron-atoms": {
+        "url": "https://store-v2.206.189.67.53.sslip.io/mcp",
+        "headers": {
+          "Authorization": "Bearer ${BAZAAR_API_KEY}"
+        }
+      }
+    }
+  },
+  "native_gateway_tools": [
+    {
+      "name": "bazaar_whoami",
+      "description": "Inspect active Causal Bazaar buyer wallet balance, spend limits, and key capabilities.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "bazaar_find",
+      "description": "Search live Causal Bazaar cards including all 7 public Iron-Atom cards (4 free + 3 paid).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 12
+          },
+          "include_wholesale": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "bazaar_use",
+      "description": "Invoke any Causal Bazaar card with Idempotency-Key (`idem_key`) and explicit price cap (`max_price_micros`, default 0). Reconcile unknown states via `bazaar_receipt`.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "enum": [
+              "iron_triangle_100x_weapons_suite",
+              "eu_10zone_neg_power_arb_oracle",
+              "us_gov_saas_pricing_floor_oracle",
+              "zero_fp_python_ast_and_ai_guard_auditor",
+              "ocean_freight_ghost_slot_arb_oracle",
+              "planetary_evt_tail_contagion_shield",
+              "ndjson_1gbs_native_capi_aggregator"
+            ]
+          },
+          "inputs": {
+            "type": "object"
+          },
+          "idem_key": {
+            "type": "string"
+          },
+          "max_price_micros": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "timeout_sec": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 60.0,
+            "default": 45.0
+          },
+          "truncate": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "card_id",
+          "inputs",
+          "idem_key"
+        ]
+      }
+    },
+    {
+      "name": "bazaar_receipt",
+      "description": "Reconcile a run by `run_id` without re-charging or attach a post-hoc empirical verification mark.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "card_id": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "fail",
+              "unknown"
+            ]
+          },
+          "memo": {
+            "type": "string"
+          },
+          "did": {
+            "type": "string"
+          },
+          "mark_verdict": {
+            "type": "string",
+            "enum": [
+              "wrong",
+              "partial",
+              "confirmed"
+            ]
+          },
+          "mark_basis": {
+            "type": "string",
+            "enum": [
+              "bounced",
+              "schema_changed",
+              "cross_checked",
+              "upstream_failed",
+              "compliance_reject",
+              "confirmed"
+            ]
+          },
+          "mark_evidence": {
+            "type": "object"
+          },
+          "mark_field": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ]
+      }
+    }
+  ],
+  "card_tool_presets": [
+    {
+      "name": "iron_triangle_100x_weapons_suite",
+      "bazaar_card_id": "iron_triangle_100x_weapons_suite",
+      "price_micros": 0,
+      "description": "16-action Four-Atom + L3 Living Organism Suite: live EU power DP, ocean reroute, bid cliff, USASpending SaaS floor, Angluin L* protocol probe, Tarjan SCC AI gateway audit, zero-regex AST scan, x86-64 SSE4.2 NDJSON @ 1.07-2.54 GB/s median, 77-LOC branchless rules @ 38M ev/s, 64-bit POPCNT dedup, E-Process, EVT shield, Parrondo harvester, and SHA-256 hash-chained L3 Watchtower brief.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "self_test",
+              "status",
+              "de_lu_elec_arb",
+              "ocean_freight_reroute",
+              "procurement_bid_cliff",
+              "saas_renewal_floor",
+              "protocol_cleanroom_probe",
+              "ai_gateway_paradox_audit",
+              "audit_python_ast",
+              "ndjson_superopt",
+              "legacy_1mm_collapse",
+              "dedup_cards",
+              "eu_regime_radar",
+              "planetary_evt_shield",
+              "parrondo_chaos_harvester",
+              "organism_live_brief"
+            ]
+          },
+          "bzn": {
+            "type": "string",
+            "default": "DE-LU"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "power_kw": {
+            "type": "number",
+            "default": 500.0
+          },
+          "battery_kwh": {
+            "type": "number",
+            "default": 1000.0
+          },
+          "psc": {
+            "type": "string",
+            "default": "7A21"
+          },
+          "target_seats": {
+            "type": "integer",
+            "default": 250
+          },
+          "renewal_urgency": {
+            "type": "number",
+            "default": 0.35
+          },
+          "vendor_pressure": {
+            "type": "number",
+            "default": 0.75
+          },
+          "observed_awards": {
+            "type": "array"
+          },
+          "teu_count": {
+            "type": "integer",
+            "default": 40
+          },
+          "deadline_days": {
+            "type": "number",
+            "default": 36.0
+          },
+          "sla_penalty_usd": {
+            "type": "number",
+            "default": 650.0
+          },
+          "p_bench": {
+            "type": "number",
+            "default": 100.0
+          },
+          "unit_cost": {
+            "type": "number",
+            "default": 72.0
+          },
+          "ndjson": {
+            "type": "string"
+          },
+          "filter_field": {
+            "type": "string",
+            "default": "status"
+          },
+          "filter_min": {
+            "type": "integer",
+            "default": 300
+          },
+          "group_field": {
+            "type": "string",
+            "default": "service"
+          },
+          "metric_field": {
+            "type": "string",
+            "default": "latency_ms"
+          },
+          "events": {
+            "type": "array"
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "vocab_size": {
+            "type": "integer"
+          },
+          "threshold": {
+            "type": "number",
+            "default": 0.3
+          },
+          "loss_series": {
+            "type": "object"
+          },
+          "threshold_q": {
+            "type": "number",
+            "default": 0.85
+          },
+          "alpha": {
+            "type": "number",
+            "default": 0.99
+          },
+          "contagion_boost": {
+            "type": "number",
+            "default": 0.35
+          },
+          "hedge_budget": {
+            "type": "number",
+            "default": 0.25
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "fee_bps": {
+            "type": "number",
+            "default": 5.0
+          },
+          "source_code": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gateway": {
+            "type": "string",
+            "enum": [
+              "vulnerable_deadlock_gateway",
+              "vulnerable_budget_bypass_gateway",
+              "hardened_safe_gateway"
+            ]
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "auth_jwt_refresh",
+              "escrow_payment_settlement",
+              "ratelimit_binary_rpc",
+              "multistage_lock_commit"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "eu_10zone_neg_power_arb_oracle",
+      "bazaar_card_id": "eu_10zone_neg_power_arb_oracle",
+      "price_micros": 0,
+      "description": "Live European bidding-zone negative-price Bellman DP optimal dispatch & continuous Robbins-Siegmund E-Process regime oracle with raw_http_sha256 receipts.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "de_lu_elec_arb",
+              "eu_regime_radar"
+            ]
+          },
+          "bzn": {
+            "type": "string",
+            "default": "DE-LU"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "power_kw": {
+            "type": "number",
+            "default": 500.0
+          },
+          "battery_kwh": {
+            "type": "number",
+            "default": 1000.0
+          }
+        }
+      }
+    },
+    {
+      "name": "us_gov_saas_pricing_floor_oracle",
+      "bazaar_card_id": "us_gov_saas_pricing_floor_oracle",
+      "price_micros": 0,
+      "description": "Live USASpending v2 federal contract floor inference (anchor price, 90% CI reservation floor, cliff optimal offer, and 4-round counteroffer ladder) with raw_http_sha256 receipts.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "psc": {
+            "type": "string",
+            "default": "7A21"
+          },
+          "target_seats": {
+            "type": "integer",
+            "default": 250
+          },
+          "renewal_urgency": {
+            "type": "number",
+            "default": 0.35
+          },
+          "vendor_pressure": {
+            "type": "number",
+            "default": 0.75
+          },
+          "observed_awards": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "zero_fp_python_ast_and_ai_guard_auditor",
+      "bazaar_card_id": "zero_fp_python_ast_and_ai_guard_auditor",
+      "price_micros": 0,
+      "description": "Zero-regex Python AST security vulnerability scanner (1.0/1.0 precision/recall, automatic secret redaction) and Angluin L* + Tarjan SCC AI gateway policy paradox auditor with replayable counterexamples.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "audit_python_ast",
+              "ai_gateway_paradox_audit",
+              "protocol_cleanroom_probe"
+            ]
+          },
+          "source_code": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gateway": {
+            "type": "string",
+            "enum": [
+              "vulnerable_deadlock_gateway",
+              "vulnerable_budget_bypass_gateway",
+              "hardened_safe_gateway"
+            ]
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "auth_jwt_refresh",
+              "escrow_payment_settlement",
+              "ratelimit_binary_rpc",
+              "multistage_lock_commit"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "ocean_freight_ghost_slot_arb_oracle",
+      "bazaar_card_id": "ocean_freight_ghost_slot_arb_oracle",
+      "price_micros": 4000,
+      "description": "Live FRED PCU483111483111 deep-sea freight PPI ghost-slot vs regular reroute optimizer & +1d/+2d/+3d demurrage cliff sweep ($0.004/call).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "corridor": {
+            "type": "string",
+            "enum": [
+              "asia_europe",
+              "transpacific_uswc",
+              "transatlantic"
+            ],
+            "default": "asia_europe"
+          },
+          "teu_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50000,
+            "default": 40
+          },
+          "deadline_days": {
+            "type": "number"
+          },
+          "sla_penalty_usd": {
+            "type": "number"
+          },
+          "port_dwell_shock_days": {
+            "type": "number",
+            "default": 0.0
+          },
+          "force_live": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "planetary_evt_tail_contagion_shield",
+      "bazaar_card_id": "planetary_evt_tail_contagion_shield",
+      "price_micros": 5000,
+      "description": "3-pillar frequency-isolated EVT contagion shield: 15m EU Power (EUR/MWh), daily FRED credit/yield shocks (bps), and FDIC Top-15 US banks anchor ($0.005/call).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "DE-LU",
+              "NL"
+            ]
+          },
+          "threshold_q": {
+            "type": "number",
+            "default": 0.85
+          },
+          "alpha": {
+            "type": "number",
+            "default": 0.99
+          },
+          "contagion_boost": {
+            "type": "number",
+            "default": 0.35
+          },
+          "hedge_budget": {
+            "type": "number",
+            "default": 0.25
+          },
+          "loss_series": {
+            "type": "object"
+          },
+          "force_live": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "ndjson_1gbs_native_capi_aggregator",
+      "bazaar_card_id": "ndjson_1gbs_native_capi_aggregator",
+      "price_micros": 3000,
+      "description": "Zero-copy x86-64 SSE4.2+POPCNT CPython C-API NDJSON groupby (1.07-2.54 GB/s), 77-LOC branchless rule triage (38M ev/s), and POPCNT Jaccard dedup ($0.003/call).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ndjson_groupby",
+              "rule_collapse",
+              "popcnt_dedup",
+              "native_benchmark"
+            ]
+          },
+          "ndjson": {
+            "type": "string"
+          },
+          "filter_field": {
+            "type": "string",
+            "default": "status"
+          },
+          "filter_min": {
+            "type": "integer",
+            "default": 300
+          },
+          "group_field": {
+            "type": "string",
+            "default": "service"
+          },
+          "metric_field": {
+            "type": "string",
+            "default": "latency_ms"
+          },
+          "events": {
+            "type": "array"
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs": {
+            "type": "array"
+          },
+          "threshold": {
+            "type": "number",
+            "default": 0.3
+          },
+          "num_lines": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  ],
+  "uvx_cli_quickstart": {
+    "doctor": "uvx --from ./dist/iron_atoms-1.4.0-py3-none-any.whl iron-atoms doctor --online",
+    "serve_portal": "uvx --from ./dist/iron_atoms-1.4.0-py3-none-any.whl iron-atoms serve-portal --port 8787",
+    "wasm_verify": "uvx --from ./dist/iron_atoms-1.4.0-py3-none-any.whl iron-atoms wasm-verify"
+  },
+  "edge_wasm_runtime": {
+    "binary": "iron_atoms_core.wasm",
+    "bytes": 47002,
+    "sha256": "c2f08e691e65f4dfc76e2cab31f7e9a7ed7165eeef45695dcd831ed4389d6ca5",
+    "external_host_imports": 0,
+    "zero_backend_cost_usd": 0.0
+  }
+}

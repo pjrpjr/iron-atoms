@@ -1,0 +1,25 @@
+{
+  "bundle_version": "1.0.0",
+  "files": {
+    "wasm/iron_atoms_core.wasm": {
+      "bytes": 47002,
+      "sha256": "c2f08e691e65f4dfc76e2cab31f7e9a7ed7165eeef45695dcd831ed4389d6ca5"
+    },
+    "wasm/iron_atoms_wasm.mjs": {
+      "bytes": 32994,
+      "sha256": "20a9d8e7b979bc6766d57df8db5509df09e01a6d00b83cc0a599faa6e6f03749"
+    },
+    "wasm/cf_worker.js": {
+      "bytes": 399,
+      "sha256": "f700ca5175989b926b2a688940cdb6905af5e8e2f8aed7b9c3fbb5314e1ef054"
+    },
+    "openapi.json": {
+      "bytes": 35649,
+      "sha256": "55065650c52bdc78b03c274c56474f0f336b38341eed08ff6bb891ab145236db"
+    },
+    "mcp_tools_schema.json": {
+      "bytes": 17699,
+      "sha256": "2364e9e0ca58538dfa7cd392aa2d43f612fbadd29827f7caf6227f20bee71952"
+    }
+  }
+}

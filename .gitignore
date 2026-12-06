@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.dylib
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+
+# Node / npm
+node_modules/
+npm-debug.log*
+*.tgz
+
+# Rust
+target/
+
+# Secrets & local overrides (NEVER commit)
+.env
+.env.*
+*.pem
+*.key
+*_secret*
+buyer_key
+edge_seat_key
+
+# OS artifacts
+.DS_Store
+Thumbs.db
