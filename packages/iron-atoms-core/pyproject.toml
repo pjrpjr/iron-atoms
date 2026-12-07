@@ -58,4 +58,6 @@ where = ["src"]
 iron_atoms_core = [
   "assets/*.json",
   "assets/wasm/*",
+  "c11/*.c",
+  "c11/*.h",
 ]

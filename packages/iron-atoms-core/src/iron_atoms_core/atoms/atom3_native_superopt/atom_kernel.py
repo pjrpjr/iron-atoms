@@ -346,6 +346,10 @@ def compile_cpython_ext(name: str, c_source: str, out_dir: Path | str, extra_fla
     return _DEFAULT_ATOM.compile_cpython_ext(name, c_source, out_dir, extra_flags)
 
 
+def compile_c_ctypes(name: str, c_source: str, out_dir: Path | str, extra_flags: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+    return _DEFAULT_ATOM.compile_c_ctypes(name, c_source, out_dir, extra_flags)
+
+
 def compile_rust_cdylib(name: str, rust_source: str, out_dir: Path | str, extra_flags: Optional[Sequence[str]] = None) -> Dict[str, Any]:
     return _DEFAULT_ATOM.compile_rust_cdylib(name, rust_source, out_dir, extra_flags)
 

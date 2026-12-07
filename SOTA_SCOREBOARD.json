@@ -1,0 +1,129 @@
+{
+  "mission_id": "MAINLINE-M02-IRON-ATOMS-FUZZ",
+  "repo_url": "https://github.com/pjrpjr/iron-atoms.git",
+  "updated_utc": "2026-12-07T06:45:22Z",
+  "model": "Gemini 4 Neon (XHigh)",
+  "tests_passed": 22,
+  "tests_total": 22,
+  "external_receipts_sha256": "32dadabf42b27475353cfac828a607ee82df59dbc0b1a71b321065616293f037",
+  "measured_metrics": {
+    "test_breakdown": {
+      "python_unittest_passed": 19,
+      "python_unittest_total": 19,
+      "wasm_node_checks_passed": 2,
+      "wasm_node_checks_total": 2,
+      "release_security_ast_gate_passed": 1,
+      "release_security_ast_gate_total": 1
+    },
+    "asan_ubsan_10k_parity_fuzz": {
+      "seed": 20260417,
+      "vectors_total": 10000,
+      "vectors_passed": 10000,
+      "mismatches": 0,
+      "memory_errors": 0,
+      "leaks_detected": 0,
+      "asan_ubsan_stderr_bytes": 0,
+      "compilers_verified": [
+        "Ubuntu clang 18.1.3 (-std=c11 -O2 -g -fsanitize=address,undefined -mavx2)",
+        "Ubuntu clang 18.1.3 (-std=c11 -O2 -g -fsanitize=address,undefined -DIA_C11_NO_SIMD)",
+        "Ubuntu gcc 13.3.0 (-std=c11 -O2 -g -fsanitize=address,undefined -mavx2)"
+      ],
+      "clang_gcc_avx2_results_bit_identical": true,
+      "c11_source_sha256": "13fc7a50bdabc5b8b12e480aaccd476a7c08193115d3c19abcea20bca9de2d26",
+      "corpus_sha256": "75e1a54fedb3ee3a1de77fe762aa6ba0738b97f2bd578d1fb43b86c5fe616249",
+      "results_avx2_sha256": "01e315b3d1fad9d799b522241d6f8b59387c5e80f7b497d7b5df5ee137c51119",
+      "results_scalar_sha256": "8a57135d0d2550e45b5f6de8d37e44ca6525c459e4ccb815c1d1f127b55bec2a",
+      "c11_asan_exec_s_avx2": 0.2682,
+      "c11_asan_exec_s_scalar": 0.2292,
+      "per_kernel_max_error": {
+        "a1_dispatch_neg_price_2000": 4e-12,
+        "a1_bisect_cliffs_1500": 0.0,
+        "a4_eprocess_regime_break_2000": 1e-06,
+        "a4_evt_contagion_shield_1500": 0.0,
+        "a7_bandit_linucb_1500": 0.0,
+        "a3_score_batch_i64_1000": 0.0,
+        "adversarial_memory_ub_500": 0.0
+      },
+      "live_ctypes_checks_passed": 150,
+      "live_ctypes_checks_total": 150
+    },
+    "c11_vs_python_wall_clock_full": {
+      "compiler": "Ubuntu clang 18.1.3 (-std=c11 -O3 -mavx2)",
+      "simd_mode": "avx2",
+      "benchmarks_passed": 6,
+      "benchmarks_total": 6,
+      "geomean_binding_speedup_x": 15.5,
+      "geomean_kernel_speedup_x": 56.79,
+      "peak_binding_speedup_x": 87.74,
+      "peak_kernel_speedup_x": 507.6,
+      "per_kernel": {
+        "a1_dispatch_neg_price": {
+          "python_median_ms": 59.9323,
+          "c11_binding_median_ms": 0.6831,
+          "c11_kernel_median_ms": 0.4692,
+          "binding_speedup_x": 87.74,
+          "kernel_speedup_x": 127.73,
+          "measured_error": 0.0
+        },
+        "a1_bisect_cliffs": {
+          "python_median_ms": 73.5154,
+          "c11_binding_median_ms": 4.0392,
+          "c11_kernel_median_ms": 2.1586,
+          "binding_speedup_x": 18.2,
+          "kernel_speedup_x": 34.06,
+          "measured_error": 0.0
+        },
+        "a3_score_batch_i64": {
+          "python_median_ms": 86.1883,
+          "c11_binding_median_ms": 8.6259,
+          "c11_kernel_median_ms": 0.1698,
+          "binding_speedup_x": 9.99,
+          "kernel_speedup_x": 507.6,
+          "measured_error": 0.0
+        },
+        "a4_eprocess_regime_break": {
+          "python_median_ms": 16.2803,
+          "c11_binding_median_ms": 1.5264,
+          "c11_kernel_median_ms": 0.5868,
+          "binding_speedup_x": 10.67,
+          "kernel_speedup_x": 27.74,
+          "measured_error": 0.0
+        },
+        "a4_evt_contagion_shield": {
+          "python_median_ms": 16.7855,
+          "c11_binding_median_ms": 5.3112,
+          "c11_kernel_median_ms": 2.7482,
+          "binding_speedup_x": 3.16,
+          "kernel_speedup_x": 6.11,
+          "measured_error": 0.0
+        },
+        "a7_bandit_linucb": {
+          "python_median_ms": 75.5907,
+          "c11_binding_median_ms": 2.9301,
+          "c11_kernel_median_ms": 0.8436,
+          "binding_speedup_x": 25.8,
+          "kernel_speedup_x": 89.61,
+          "measured_error": 0.0
+        }
+      }
+    },
+    "existing_repo_regression_checks": {
+      "reproduce_sota_benchmarks_quick_passed": "8/8",
+      "wasm_binary_bytes": 47002,
+      "wasm_imports_count": 0,
+      "security_audit_secret_findings": 0,
+      "security_audit_private_leak_findings": 0,
+      "security_audit_ast_findings": 0
+    },
+    "receipt_sha256_manifest": {
+      "c11_bench_full_json": "403fed7632b4b040a96f4e0d6778554da6bec893f931c12f488a1136a5d0cb0a",
+      "c11_fuzz_dual_json": "75446d429e1657297492b86789a4d880f4d98143bc10e6047d3cf59721f20260",
+      "c11_fuzz_gcc_json": "64e597a29dcbb27e72adfa623a591c15f902c92f8136084f725aa30104f877f2",
+      "sota_quick_json": "f1fa4a5e523c4cd19a939b1b69db707b540cb88edc8b5b46c7900ef84a069e94",
+      "doctor_json": "2ac13c75d012ce9c20600005cce5b6b3f796c1bf7704bcc376e624d37ca4c4da",
+      "wasm_verify_json": "aa9a00c2a4d2b04e98d2ec1bf36c162b26a9a4204a7445715bb060fd41a0ccc3"
+    }
+  },
+  "verdict": "PASS_VERIFIED",
+  "next_wave_action": "Add C11 SIMD kernels for Atom 6 (Sinkhorn OT / Dinic max-flow), expose an optional zero-copy CPython C-API bridge alongside ctypes to eliminate list-to-array conversion overhead, and add the 10k ASan/UBSan parity check job to .github/workflows/ci.yml on Linux x86_64 and macOS ARM64."
+}

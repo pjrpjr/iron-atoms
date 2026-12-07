@@ -100,7 +100,16 @@ python3 benchmarks/reproduce_sota_benchmarks.py --mode quick
 python3 benchmarks/reproduce_sota_benchmarks.py --mode full --json-out benchmark_report.json
 ```
 
-### 4. Security & Release Hygiene Gate
+### 4. ISO C11 Atomic Kernels: ASan/UBSan 10k-Vector Parity Fuzzer & Benchmark Harness
+
+Compiles the packaged ISO C11 kernels (`iron_atoms_core/c11/iron_atoms_c11.c`, with optional AVX2 SIMD fast-paths and zero-trust bounds/aliasing/NaN guards) under `-fsanitize=address,undefined` (with LeakSanitizer enabled), verifies 10,000 deterministic differential vectors against pure-Python baselines with zero memory errors, and measures head-to-head wall-clock speedups:
+
+```bash
+python3 benchmarks/fuzz_c11_parity.py --vectors 10000 --dual-simd-scalar
+python3 benchmarks/bench_c11_vs_python.py --mode full --with-asan-fuzz
+```
+
+### 5. Security & Release Hygiene Gate
 
 ```bash
 python3 scripts/release_security_audit.py --root .
