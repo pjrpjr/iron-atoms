@@ -19,6 +19,10 @@ from .bundle import (
     load_openapi_schema,
     verify_bundle_integrity,
 )
+from .clearing import (
+    compute_exact_clearing_quote,
+    sign_clearing_receipt_ed25519,
+)
 from .router import (
     DEFAULT_UPSTREAM_BASE_URL,
     IronRouterEngine,
@@ -288,6 +292,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_exp = sub.add_parser("export-wasm", help="Export standalone <64KB WASM binary, ESM wrapper & CF Worker")
     p_exp.add_argument("--out", required=True, help="Output directory")
 
+    p_cq = sub.add_parser(
+        "clearing-quote",
+        help="Compute exact-Fraction monthly/annual LLM routing savings quote & optional Ed25519 receipt",
+    )
+    p_cq.add_argument("--model", default="anthropic/claude-sonnet-4.6", help="Baseline LLM model ID or alias")
+    p_cq.add_argument("--policy", choices=["auto", "balanced", "economy", "coding", "reasoning", "frontier"], default="coding")
+    p_cq.add_argument("--monthly-requests", type=int, default=100_000)
+    p_cq.add_argument("--avg-prompt-tokens", type=int, default=1800)
+    p_cq.add_argument("--avg-completion-tokens", type=int, default=600)
+    p_cq.add_argument("--clearing-fee-bps", type=int, default=500, help="Savings-split fee in bps (default: 500 = 5%%)")
+    p_cq.add_argument("--max-usd-per-1m", type=float, default=None)
+    p_cq.add_argument("--sign", action="store_true", help="Sign canonical savings receipt with Ed25519 via OpenSSL")
+    p_cq.add_argument("--key-path", default="", help="Optional 0600 Ed25519 private key PEM path for --sign")
+
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.cmd == "atoms":
@@ -371,6 +389,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         res = run_wasm_verification(binary_only=bool(args.binary_only), node_bin=args.node_bin)
         sys.stdout.write(json.dumps(res, ensure_ascii=False, indent=2) + "\n")
         return 0 if res["ok"] else 1
+
+    if args.cmd == "clearing-quote":
+        quote = compute_exact_clearing_quote(
+            baseline_model=args.model,
+            policy=args.policy,
+            monthly_requests=args.monthly_requests,
+            avg_prompt_tokens=args.avg_prompt_tokens,
+            avg_completion_tokens=args.avg_completion_tokens,
+            clearing_fee_bps=args.clearing_fee_bps,
+            max_usd_per_1m=args.max_usd_per_1m,
+        )
+        if args.sign:
+            quote["verifiable_savings_receipt"] = sign_clearing_receipt_ed25519(
+                quote["financial_clearing"],
+                key_path=(args.key_path.strip() or None),
+            )
+        sys.stdout.write(json.dumps(quote, ensure_ascii=False, indent=2) + "\n")
+        return 0
 
     return 2
 

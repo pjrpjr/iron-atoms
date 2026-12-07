@@ -1,8 +1,10 @@
-# Iron Atoms `v2.0.0` — Compile-Out-Spend AI Cost Router, 8/8 Mathematical Micro-Kernels & `<64 KB` WASM Runtime
+# Iron Atoms `v2.1.0` — Iron-Router LLM Cost Proxy, Ed25519 Savings Clearing, 8/8 Micro-Kernels & `<64 KB` WASM Runtime
 
 > **1-Line Drop-In AI API Cost Slasher (`Iron-Router`)**: `OPENAI_BASE_URL=http://127.0.0.1:8787/v1` — cut OpenAI / Claude / Gemini API spend by **60–95%** with **zero third-party dependencies**.  
-> **Live Zero-Backend Browser WASM Playground**: https://pjrpjr.github.io/iron-atoms/  
-> **Live Public x402 / MCP Gateway**: `https://store-v2.206.189.67.53.sslip.io` (`Base Mainnet USDC x402 ready`)
+> **Product Homepage**: https://pjrpjr.github.io/iron-atoms/  
+> **Interactive 47 KB Rust WASM Playground**: https://pjrpjr.github.io/iron-atoms/playground.html  
+> **Official MCP Registry (`v2.0.0`)**: `io.github.pjrpjr/iron-atoms` · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms)  
+> **Live Base Mainnet USDC x402 Clearinghouse**: `https://store-v2.206.189.67.53.sslip.io/card/iron_router_compile_out_spend_clearing_v1`
 
 ---
 
@@ -12,11 +14,15 @@ Point **any** OpenAI-compatible SDK, coding agent, Cursor/Cline/LangChain/CrewAI
 
 ```bash
 # Instant zero-install run directly from GitHub Release wheel via uvx:
-uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.0.0/iron_atoms_core-2.0.0-py3-none-any.whl \
+uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.1.0/iron_atoms_core-2.1.0-py3-none-any.whl \
   iron-atoms-core proxy --port 8787
 
 # Then point any OpenAI SDK / Agent at Iron-Router:
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
+
+# Generate an exact-Fraction monthly/annual savings quote & Ed25519 verifiable receipt offline:
+uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.1.0/iron_atoms_core-2.1.0-py3-none-any.whl \
+  iron-atoms-core clearing-quote --model anthropic/claude-sonnet-4.6 --monthly-requests 200000 --sign
 ```
 
 Test routing savings immediately without spending a single cent (`--dry-run-route`, 100% offline-capable):

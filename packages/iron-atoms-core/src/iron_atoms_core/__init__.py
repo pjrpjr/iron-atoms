@@ -1,4 +1,4 @@
-"""Iron Atoms Core v2.0.0 — Iron-Router Compile-Out-Spend Proxy, 8/8 Micro-Kernels, <64KB WASM & x402 SDK."""
+"""Iron Atoms Core v2.1.0 — Iron-Router Compile-Out-Spend Proxy, Ed25519 Savings Clearing, 8/8 Micro-Kernels, <64KB WASM & x402 SDK."""
 from __future__ import annotations
 
 from .abi import (
@@ -37,6 +37,13 @@ from .bundle import (
     load_openapi_schema,
     load_sha256_manifest,
     verify_bundle_integrity,
+)
+from .clearing import (
+    CLEARING_RECEIPT_SCHEMA,
+    canonical_json_bytes,
+    compute_exact_clearing_quote,
+    sign_clearing_receipt_ed25519,
+    verify_clearing_receipt_ed25519,
 )
 from .router import (
     DEFAULT_UPSTREAM_BASE_URL,
@@ -105,7 +112,7 @@ from .x402 import (
     select_verified_requirement,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "__version__",
@@ -124,6 +131,7 @@ __all__ = [
     "CARD_NDJSON_CAPI",
     "CARD_OCEAN_FREIGHT",
     "CARD_WEAPONS_SUITE",
+    "CLEARING_RECEIPT_SCHEMA",
     "DEFAULT_STORE_URL",
     "DEFAULT_UPSTREAM_BASE_URL",
     "FREE_PUBLIC_CARDS",
@@ -166,10 +174,12 @@ __all__ = [
     "audit_hot_path_ast",
     "build_usdc_transfer_authorization",
     "build_x402_payment_header",
+    "canonical_json_bytes",
     "canonical_sha256",
     "classify_chat_request",
     "compute_bundle_sha256",
     "compute_eip712_domain_separator",
+    "compute_exact_clearing_quote",
     "compute_omega_score",
     "count_effective_loc",
     "ecrecover_address",
@@ -193,10 +203,12 @@ __all__ = [
     "redact_secrets",
     "resolve_atom_id",
     "select_verified_requirement",
+    "sign_clearing_receipt_ed25519",
     "start_proxy_server",
     "validate_kernel_bundle",
     "validate_upstream_base_url",
     "verify_bundle_integrity",
+    "verify_clearing_receipt_ed25519",
     "verify_l3_ledger_chain",
     "verify_l3_ledger_entry",
     "verify_upstream_bytes",

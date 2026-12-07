@@ -611,6 +611,41 @@ class TestIronRouterProxy(unittest.TestCase):
         })
         self.assertEqual(d.selected_model, "openai/gpt-4o-mini")
 
+    def test_exact_fraction_clearing_quote_and_ed25519_receipt(self) -> None:
+        from iron_atoms_core import (
+            compute_exact_clearing_quote,
+            sign_clearing_receipt_ed25519,
+            verify_clearing_receipt_ed25519,
+        )
+        q = compute_exact_clearing_quote(
+            baseline_model="anthropic/claude-sonnet-4.6",
+            policy="coding",
+            monthly_requests=200_000,
+            avg_prompt_tokens=2000,
+            avg_completion_tokens=600,
+            clearing_fee_bps=500,
+        )
+        self.assertTrue(q["ok"])
+        fc = q["financial_clearing"]
+        self.assertGreater(fc["saved_pct"], 50.0)
+        self.assertGreater(fc["verified_monthly_savings_usd"], 100.0)
+        self.assertGreater(fc["managed_monthly_clearing_fee_usd"], 0.0)
+        self.assertAlmostEqual(
+            fc["verified_monthly_savings_usd"],
+            fc["managed_monthly_clearing_fee_usd"] + fc["net_customer_monthly_savings_usd"],
+            places=2,
+        )
+
+        cert = sign_clearing_receipt_ed25519(fc)
+        ok_v, reason_v = verify_clearing_receipt_ed25519(cert, fc)
+        self.assertTrue(ok_v, reason_v)
+
+        tampered = dict(fc)
+        tampered["verified_monthly_savings_usd"] = 999_999.0
+        ok_t, reason_t = verify_clearing_receipt_ed25519(cert, tampered)
+        self.assertFalse(ok_t)
+        self.assertEqual(reason_t, "PAYLOAD_SHA256_MISMATCH")
+
 
 if __name__ == "__main__":
     unittest.main()
