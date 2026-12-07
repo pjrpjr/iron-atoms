@@ -3,7 +3,7 @@
   "name": "io.github.pjrpjr/iron-atoms",
   "title": "Iron-Router & Hypergraph x402 Compute Clearing MCP",
   "description": "Drop-in OpenAI cost router (60-95% LLM savings), Ed25519 clearing & Base USDC x402 MCP.",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "websiteUrl": "https://pjrpjr.github.io/iron-atoms/",
   "repository": {
     "url": "https://github.com/pjrpjr/iron-atoms",
@@ -13,7 +13,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/pjrpjr/iron-atoms:2.2.1",
+      "identifier": "ghcr.io/pjrpjr/iron-atoms:2.2.2",
       "transport": {
         "type": "stdio"
       }
@@ -26,7 +26,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Optional Bearer token or Base Mainnet USDC x402 payment header for direct per-card clearing execution",
+          "description": "Optional Bearer token (top up via Credit Card / Apple Pay at https://bazaar.fastmesh.dev/wallet) or pay directly via Base Mainnet USDC x402",
           "value": "Bearer {bazaar_api_key}",
           "isSecret": true,
           "variables": {
@@ -50,10 +50,12 @@
       "llms_txt": "https://pjrpjr.github.io/iron-atoms/llms.txt",
       "agent_card": "https://pjrpjr.github.io/iron-atoms/agent-card.json",
       "mcp_registry_catalog": "https://pjrpjr.github.io/iron-atoms/mcp-registry.json",
-      "github_release": "https://github.com/pjrpjr/iron-atoms/releases/tag/v2.2.1",
+      "github_release": "https://github.com/pjrpjr/iron-atoms/releases/tag/v2.2.2",
       "glama_connector": "https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms",
       "homebrew_install": "brew install pjrpjr/sovereign/iron-router",
-      "docker_proxy_cmd": "docker run -p 8787:8787 ghcr.io/pjrpjr/iron-atoms:2.2.1 proxy --host 0.0.0.0 --port 8787",
+      "docker_proxy_cmd": "docker run -p 8787:8787 ghcr.io/pjrpjr/iron-atoms:2.2.2 proxy --host 0.0.0.0 --port 8787",
+      "fiat_checkout_wallet": "https://bazaar.fastmesh.dev/wallet",
+      "fiat_supported_tiers_usd": [9, 19, 49, 79, 199, 249],
       "direct_x402_card_mcp": "https://bazaar.fastmesh.dev/x402/cards/iron_router_compile_out_spend_clearing_v1/mcp",
       "x402_info": "https://bazaar.fastmesh.dev/x402/info",
       "x402_network": "eip155:8453",

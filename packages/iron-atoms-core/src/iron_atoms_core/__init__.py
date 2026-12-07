@@ -117,7 +117,7 @@ from .x402 import (
     select_verified_requirement,
 )
 
-__version__ = "2.2.1"
+__version__ = "2.2.2"
 
 __all__ = [
     "__version__",
