@@ -1,4 +1,4 @@
-"""Unified registry of all 7 Iron Atoms mathematical micro-kernels."""
+"""Unified registry of all 8 Iron Atoms mathematical micro-kernels."""
 from __future__ import annotations
 
 from typing import Any, Callable, Dict, Mapping
@@ -11,6 +11,7 @@ from . import (
     atom5_formal_symbolic_core,
     atom6_graph_ot_core,
     atom7_causal_bandit_core,
+    atom8_streaming_spectral_core,
 )
 
 ATOM_REGISTRY: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
@@ -21,6 +22,7 @@ ATOM_REGISTRY: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "atom5_formal_symbolic_core": atom5_formal_symbolic_core.execute,
     "atom6_graph_ot_core": atom6_graph_ot_core.execute,
     "atom7_causal_bandit_core": atom7_causal_bandit_core.execute,
+    "atom8_streaming_spectral_core": atom8_streaming_spectral_core.execute,
 }
 
 ATOM_ALIASES: Dict[str, str] = {
@@ -31,6 +33,7 @@ ATOM_ALIASES: Dict[str, str] = {
     "atom5": "atom5_formal_symbolic_core",
     "atom6": "atom6_graph_ot_core",
     "atom7": "atom7_causal_bandit_core",
+    "atom8": "atom8_streaming_spectral_core",
 }
 
 
@@ -40,7 +43,7 @@ def list_atoms() -> list[str]:
 
 
 def resolve_atom_id(atom_id: str) -> str:
-    """Resolve canonical name or short alias (`atom1`..`atom7`)."""
+    """Resolve canonical name or short alias (`atom1`..`atom8`)."""
     key = str(atom_id or "").strip()
     canonical = ATOM_ALIASES.get(key, key)
     if canonical not in ATOM_REGISTRY:
@@ -64,6 +67,7 @@ __all__ = [
     "atom5_formal_symbolic_core",
     "atom6_graph_ot_core",
     "atom7_causal_bandit_core",
+    "atom8_streaming_spectral_core",
     "execute_atom",
     "list_atoms",
     "resolve_atom_id",

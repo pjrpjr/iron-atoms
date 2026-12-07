@@ -2,21 +2,35 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.metadata
 import io
 import json
 from pathlib import Path
 import random
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
+import urllib.error
+import urllib.request
 
 import iron_atoms_core as iac
 from iron_atoms_core import (
     ATOM_REGISTRY,
+    BASE_MAINNET_USDC_CONTRACT,
+    BASE_MAINNET_USDC_DOMAIN_SEPARATOR,
     BazaarClientError,
+    BudgetCapExceededError,
+    EProcessCircuitBreaker,
     IronAtomsClient,
+    IronRouterEngine,
     KernelManifest,
+    OfflineTestSecp256k1Signer,
+    PricingCatalog,
+    X402BazaarClient,
+    X402PinPolicy,
+    X402SecurityError,
     __version__,
     atom1_cliff_arb,
     atom2_active_interrogator,
@@ -25,27 +39,38 @@ from iron_atoms_core import (
     atom5_formal_symbolic_core,
     atom6_graph_ot_core,
     atom7_causal_bandit_core,
+    atom8_streaming_spectral_core,
+    build_usdc_transfer_authorization,
+    build_x402_payment_header,
+    compute_eip712_domain_separator,
+    ecrecover_address,
     evaluate_guillotine,
     execute_atom,
     export_wasm_bundle,
     inspect_wasm_binary,
+    keccak256_hex,
     list_atoms,
     load_mcp_schema,
     load_openapi_schema,
+    parse_http_402_challenge,
     redact_secrets,
     resolve_atom_id,
+    select_verified_requirement,
+    start_proxy_server,
+    validate_upstream_base_url,
     verify_bundle_integrity,
     verify_l3_ledger_chain,
 )
 from iron_atoms_core.cli import main as cli_main, run_doctor
 
 
-class TestAllSevenAtoms(unittest.TestCase):
+class TestAllEightAtoms(unittest.TestCase):
     def test_registry_and_aliases(self) -> None:
-        self.assertEqual(len(ATOM_REGISTRY), 7)
-        self.assertEqual(len(list_atoms()), 7)
+        self.assertEqual(len(ATOM_REGISTRY), 8)
+        self.assertEqual(len(list_atoms()), 8)
         self.assertEqual(resolve_atom_id("atom1"), "atom1_cliff_arb")
         self.assertEqual(resolve_atom_id("atom7"), "atom7_causal_bandit_core")
+        self.assertEqual(resolve_atom_id("atom8"), "atom8_streaming_spectral_core")
         with self.assertRaises(KeyError):
             resolve_atom_id("nonexistent_atom")
 
@@ -197,6 +222,26 @@ class TestAllSevenAtoms(unittest.TestCase):
         })
         self.assertTrue(bandit["regret_within_bound"])
 
+    def test_atom8_frequent_directions_nystrom_and_lanczos(self) -> None:
+        rng = random.Random(808)
+        rows = [[3.0 * rng.gauss(0.0, 1.0), 1.2 * rng.gauss(0.0, 1.0), 0.1 * rng.gauss(0.0, 1.0), 0.05 * rng.gauss(0.0, 1.0)] for _ in range(60)]
+        fd = execute_atom("atom8", {"op": "frequent_directions", "rows": rows, "sketch_size": 3, "top_k": 2})
+        self.assertEqual(len(fd["singular_values"]), 2)
+        self.assertGreater(fd["singular_values"][0], fd["singular_values"][1])
+        self.assertGreater(fd["energy_retained_ratio"], 0.90)
+
+        x_rows = [[rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0)] for _ in range(48)]
+        y_vals = [1.5 * r[0] * r[0] - 0.8 * r[1] for r in x_rows]
+        nys = execute_atom("atom8", {"op": "randomized_nystrom", "x_rows": x_rows, "y": y_vals, "n_landmarks": 16, "lam": 1e-2})
+        self.assertLess(nys["train_rmse"], 0.25)
+
+        w0 = [[4.0, 0.2, 0.0, 0.0], [0.2, 2.0, 0.1, 0.0], [0.0, 0.1, 1.0, 0.0], [0.0, 0.0, 0.0, 0.5]]
+        w1 = [[4.05, 0.2, 0.0, 0.0], [0.2, 2.0, 0.1, 0.0], [0.0, 0.1, 1.0, 0.0], [0.0, 0.0, 0.0, 0.5]]
+        w2 = [[0.5, 0.0, 0.0, 0.0], [0.0, 1.0, 0.1, 0.0], [0.0, 0.1, 2.0, 0.2], [0.0, 0.0, 0.2, 4.0]]
+        drift = execute_atom("atom8", {"op": "lanczos_spectral_drift", "windows": [w0, w1, w2], "k": 2, "drift_threshold": 0.2})
+        self.assertIn(2, drift["drift_windows"])
+        self.assertLess(drift["max_orthogonality_error"], 1e-10)
+
 
 class TestBundleAbiSdkAndCli(unittest.TestCase):
     def test_bundle_integrity_and_wasm_invariants(self) -> None:
@@ -268,7 +313,9 @@ class TestBundleAbiSdkAndCli(unittest.TestCase):
     def test_cli_doctor_and_atoms(self) -> None:
         rep = run_doctor()
         self.assertTrue(rep["ok"], f"Doctor failed: {rep}")
-        self.assertEqual(rep["atoms_registered"], 7)
+        self.assertEqual(rep["atoms_registered"], 8)
+        self.assertTrue(rep["iron_router"]["ok"])
+        self.assertTrue(rep["x402_eip712_ok"])
 
         buf = io.StringIO()
         with patch("sys.stdout", buf):
@@ -276,7 +323,19 @@ class TestBundleAbiSdkAndCli(unittest.TestCase):
         self.assertEqual(rc, 0)
         parsed = json.loads(buf.getvalue())
         self.assertEqual(parsed["version"], __version__)
-        self.assertEqual(len(parsed["atoms"]), 7)
+        self.assertEqual(len(parsed["atoms"]), 8)
+
+        buf2 = io.StringIO()
+        with patch("sys.stdout", buf2):
+            rc2 = cli_main(["proxy", "--dry-run-route", "--model", "openai/gpt-4o", "--prompt", "Explain merge sort."])
+        self.assertEqual(rc2, 0)
+        dry_doc = json.loads(buf2.getvalue())
+        self.assertTrue(dry_doc["ok"])
+        self.assertGreaterEqual(dry_doc["decision"]["saved_pct"], 60.0)
+        self.assertIn("X-Iron-Router-Selected-Model", dry_doc["headers"])
+        self.assertIn("X-Iron-Router-Saved-Pct", dry_doc["headers"])
+        self.assertIn("X-Iron-Router-Baseline-USD", dry_doc["headers"])
+        self.assertIn("X-Iron-Router-Routed-USD", dry_doc["headers"])
 
     def test_zero_runtime_dependencies_when_installed(self) -> None:
         try:
@@ -284,6 +343,273 @@ class TestBundleAbiSdkAndCli(unittest.TestCase):
         except importlib.metadata.PackageNotFoundError:
             reqs = []
         self.assertEqual(reqs, [], f"Expected zero runtime dependencies, got {reqs}")
+
+
+class TestX402SanitizedSdk(unittest.TestCase):
+    def test_keccak256_and_base_usdc_domain_separator_parity(self) -> None:
+        expected_empty = "0x" + "".join(("c5d24601", "86f7233c", "927e7db2", "dcc703c0", "e500b653", "ca82273b", "7bfad804", "5d85a470"))
+        self.assertEqual(keccak256_hex(b""), expected_empty)
+        expected_dom = "0x" + "".join(("02fa7265", "e7c5d811", "18673727", "957699e4", "d68f74cd", "74b7db77", "da710fe8", "a2c7834f"))
+        self.assertEqual("0x" + compute_eip712_domain_separator().hex(), expected_dom)
+        self.assertEqual(BASE_MAINNET_USDC_DOMAIN_SEPARATOR, expected_dom)
+
+    def test_eip712_sign_ecrecover_and_fail_closed_pin_policy(self) -> None:
+        signer = OfflineTestSecp256k1Signer(b"iron-atoms-v2-unit-seed-001", acknowledge_test_only=True)
+        pay_to = OfflineTestSecp256k1Signer(b"iron-atoms-v2-merchant-seed-002", acknowledge_test_only=True).address
+        nonce = "0x" + ("ab" * 32)
+        auth = build_usdc_transfer_authorization(
+            from_address=signer.address,
+            to_address=pay_to,
+            value_micros=5000,
+            max_price_micros=10000,
+            now_ts=1_800_000_000,
+            nonce=nonce,
+        )
+        sig = signer(auth.typed_data, auth.digest)
+        self.assertEqual(ecrecover_address(auth.digest, sig), signer.address)
+
+        # Unpinned default policy MUST fail-closed before accepting any 402 payment challenge
+        ch_body = json.dumps({
+            "x402Version": 2,
+            "accepts": [{
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "amount": "5000",
+                "payTo": pay_to,
+                "asset": BASE_MAINNET_USDC_CONTRACT,
+                "resource": "https://example.invalid/use/demo",
+                "maxTimeoutSeconds": 60,
+                "extra": {"name": "USD Coin", "version": "2"},
+            }],
+        }).encode("utf-8")
+        challenge = parse_http_402_challenge({}, ch_body)
+        with self.assertRaises(X402SecurityError):
+            select_verified_requirement(challenge, max_price_micros=10000, pin_policy=X402PinPolicy())
+
+        pinned = X402PinPolicy(expected_pay_to=pay_to)
+        with self.assertRaises(BudgetCapExceededError):
+            select_verified_requirement(challenge, max_price_micros=4000, pin_policy=pinned)
+        req = select_verified_requirement(
+            challenge,
+            max_price_micros=10000,
+            pin_policy=pinned,
+            expected_resource="https://example.invalid/use/demo",
+        )
+        hdr_name, hdr_val, _ = build_x402_payment_header(
+            req,
+            x402_version=2,
+            payer_address=signer.address,
+            max_price_micros=10000,
+            signer=signer,
+            pin_policy=pinned,
+            now_ts=1_800_000_000,
+            nonce=nonce,
+        )
+        self.assertEqual(hdr_name, "PAYMENT-SIGNATURE")
+        self.assertTrue(len(hdr_val) > 40)
+
+        with X402BazaarClient(base_url="https://example.invalid") as xclient:
+            self.assertIn("auth=none", repr(xclient))
+
+
+class TestIronRouterProxy(unittest.TestCase):
+    def test_pareto_cliff_routing_and_eprocess_circuit_breaker(self) -> None:
+        cat = PricingCatalog()
+        self.assertGreaterEqual(cat.model_count, 400)
+        self.assertGreaterEqual(cat.gpu_offer_count, 400)
+
+        cb = EProcessCircuitBreaker(alpha=0.01, baseline_window=6, cooldown_sec=60.0)
+        engine = IronRouterEngine(catalog=cat, circuit_breaker=cb, dry_run_route=True)
+
+        d1 = engine.route({
+            "model": "anthropic/claude-sonnet-4.6",
+            "messages": [{"role": "user", "content": "Write a Python function def solve(xs): with pytest tests."}],
+        })
+        self.assertGreaterEqual(d1.saved_pct, 60.0)
+        self.assertLess(d1.routed_usd, d1.baseline_usd)
+        self.assertGreaterEqual(d1.cliff_analysis["frontier_size"], 3)
+
+        # Feed baseline latencies then an extreme latency spike -> Atom 4 Ville E-Process must trip circuit!
+        first_model = d1.selected_model
+        for _ in range(8):
+            cb.record_observation(first_model, latency_ms=120.0, http_status=200)
+        tripped = False
+        for _ in range(8):
+            res = cb.record_observation(first_model, latency_ms=2800.0, http_status=200)
+            if res.get("tripped"):
+                tripped = True
+                break
+        self.assertTrue(tripped, "Atom 4 E-Process failed to trip circuit breaker on latency spike")
+        self.assertTrue(cb.is_open(first_model))
+
+        # Next route MUST skip tripped model and fail over cleanly
+        d2 = engine.route({
+            "model": "anthropic/claude-sonnet-4.6",
+            "messages": [{"role": "user", "content": "Write a Python function def solve(xs): with pytest tests."}],
+        })
+        self.assertNotEqual(d2.selected_model, first_model)
+        self.assertIn(first_model, d2.skipped_open_circuits)
+        self.assertIn("FAILOVER", d2.circuit_state)
+
+    def test_upstream_url_guard(self) -> None:
+        self.assertEqual(validate_upstream_base_url("https://openrouter.ai/api/v1/"), "https://openrouter.ai/api/v1")
+        self.assertEqual(validate_upstream_base_url("http://127.0.0.1:9000/v1"), "http://127.0.0.1:9000/v1")
+        with self.assertRaises(ValueError):
+            validate_upstream_base_url("http://remote.example.com/v1")
+        with self.assertRaises(ValueError):
+            validate_upstream_base_url("https://" + "usr" + ":" + "pwd" + "@openrouter.ai/api/v1")
+
+    def test_live_http_proxy_dry_run_and_upstream_forward_with_failover(self) -> None:
+        # 1. Start local mock upstream that fails first call with 429 and succeeds on failover model
+        seen_models: list[str] = []
+        seen_auths: list[str] = []
+
+        class _MockUpstream(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                return
+
+            def do_POST(self) -> None:  # noqa: N802
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                seen_models.append(str(body.get("model", "")))
+                seen_auths.append(str(self.headers.get("Authorization", "")))
+                if len(seen_models) == 1:
+                    raw = json.dumps({"error": "rate_limited"}).encode("utf-8")
+                    self.send_response(429)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    return
+                resp = {
+                    "id": "chatcmpl-mock-ok",
+                    "object": "chat.completion",
+                    "model": body["model"],
+                    "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}, "finish_reason": "stop"}],
+                }
+                raw = json.dumps(resp).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.wfile.write(raw)
+
+        up_srv = ThreadingHTTPServer(("127.0.0.1", 0), _MockUpstream)
+        up_port = up_srv.server_address[1]
+        up_thread = threading.Thread(target=up_srv.serve_forever, daemon=True)
+        up_thread.start()
+
+        proxy_srv = start_proxy_server(
+            host="127.0.0.1",
+            port=0,
+            upstream_base_url=f"http://127.0.0.1:{up_port}/v1",
+            dry_run_route=False,
+        )
+        p_port = proxy_srv.server_address[1]
+        p_thread = threading.Thread(target=proxy_srv.serve_forever, daemon=True)
+        p_thread.start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{p_port}/health", timeout=5) as r:
+                health = json.loads(r.read().decode("utf-8"))
+                self.assertTrue(health["ok"])
+                self.assertGreaterEqual(health["catalog_models"], 400)
+
+            with urllib.request.urlopen(f"http://127.0.0.1:{p_port}/v1/models", timeout=5) as r:
+                models = json.loads(r.read().decode("utf-8"))
+                self.assertEqual(models["object"], "list")
+                self.assertGreater(len(models["data"]), 50)
+
+            # Dry-run header mode (no upstream call)
+            req_dry = urllib.request.Request(
+                f"http://127.0.0.1:{p_port}/v1/chat/completions",
+                data=json.dumps({
+                    "model": "openai/gpt-4o",
+                    "messages": [{"role": "user", "content": "Summarize Pareto optimality."}],
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-Iron-Router-Dry-Run": "1"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req_dry, timeout=5) as r:
+                hdrs = {k.lower(): v for k, v in r.headers.items()}
+                body = json.loads(r.read().decode("utf-8"))
+                self.assertEqual(r.status, 200)
+                self.assertGreaterEqual(float(hdrs["x-iron-router-saved-pct"]), 60.0)
+                self.assertIn("x-iron-router-selected-model", hdrs)
+                self.assertIn("x-iron-router-baseline-usd", hdrs)
+                self.assertIn("x-iron-router-routed-usd", hdrs)
+                self.assertEqual(body["object"], "chat.completion")
+
+            # Live forward + automatic 429 retry failover + strict zero-secret stats isolation
+            ephemeral_hdr = "Bearer " + "ephem-test-" + "9988776655"
+            req_live = urllib.request.Request(
+                f"http://127.0.0.1:{p_port}/v1/chat/completions",
+                data=json.dumps({
+                    "model": "anthropic/claude-opus-4.8",
+                    "messages": [{"role": "user", "content": "Prove step by step the Ville martingale bound."}],
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Authorization": ephemeral_hdr},
+                method="POST",
+            )
+            with urllib.request.urlopen(req_live, timeout=5) as r:
+                hdrs = {k.lower(): v for k, v in r.headers.items()}
+                body = json.loads(r.read().decode("utf-8"))
+                self.assertEqual(r.status, 200)
+                self.assertEqual(len(seen_models), 2)
+                self.assertNotEqual(seen_models[0], seen_models[1])
+                self.assertEqual(hdrs["x-iron-router-circuit-state"], "LIVE_RETRY_FAILOVER")
+                self.assertEqual(body["model"], seen_models[1])
+                self.assertEqual(seen_auths[-1], ephemeral_hdr)
+
+            # Verify stats NEVER leak auth headers
+            with urllib.request.urlopen(f"http://127.0.0.1:{p_port}/v1/iron/stats", timeout=5) as r:
+                stats_raw = r.read().decode("utf-8")
+                self.assertNotIn("9988776655", stats_raw)
+                stats_obj = json.loads(stats_raw)
+                self.assertGreaterEqual(stats_obj["requests_routed"], 2)
+                self.assertGreater(stats_obj["total_saved_usd"], 0.0)
+
+            # Coroner regression 1: CRLF injection in payload['model'] must NEVER inject response headers
+            req_crlf = urllib.request.Request(
+                f"http://127.0.0.1:{p_port}/v1/chat/completions",
+                data=json.dumps({
+                    "model": "gpt-4o\r\nX-Injected-Header: pwned",
+                    "messages": [{"role": "user", "content": "hi"}],
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req_crlf, timeout=5) as r:
+                hdrs = {k.lower(): v for k, v in r.headers.items()}
+                self.assertNotIn("x-injected-header", hdrs)
+                self.assertNotIn("\r", hdrs["x-iron-router-requested-model"])
+                self.assertNotIn("\n", hdrs["x-iron-router-requested-model"])
+        finally:
+            proxy_srv.shutdown()
+            proxy_srv.server_close()
+            up_srv.shutdown()
+            up_srv.server_close()
+            p_thread.join(timeout=3)
+            up_thread.join(timeout=3)
+
+    def test_coroner_regressions_alias_exact_match_and_allow_models_strict(self) -> None:
+        cat = PricingCatalog()
+        # Exact alias must resolve gpt-4o-mini -> openai/gpt-4o-mini (NOT shadowed by gpt-4o)
+        mini = cat.resolve_baseline("gpt-4o-mini")
+        self.assertIsNotNone(mini)
+        assert mini is not None
+        self.assertEqual(mini.model_id, "openai/gpt-4o-mini")
+
+        # allow_models MUST NEVER be bypassed even when vision/context filter yields empty eligible
+        restricted = IronRouterEngine(catalog=cat, allow_models=["openai/gpt-4o-mini"], dry_run_route=True)
+        d = restricted.route({
+            "model": "openai/gpt-4o",
+            "messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "https://example.invalid/a.png"}}]}],
+        })
+        self.assertEqual(d.selected_model, "openai/gpt-4o-mini")
 
 
 if __name__ == "__main__":

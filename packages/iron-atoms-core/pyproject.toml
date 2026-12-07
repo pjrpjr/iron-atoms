@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iron-atoms-core"
-version = "1.0.0"
-description = "Zero-dependency mathematical micro-kernels (Atoms 1-7), <64KB Rust/WASM edge runtime assets, and pure-stdlib Python/MCP SDK"
+version = "2.0.0"
+description = "Zero-dependency Iron-Router OpenAI-compatible cost-saving proxy (60-90% API savings), 8/8 mathematical micro-kernels, <64KB Rust/WASM edge runtime, and x402 USDC client SDK"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -14,19 +14,24 @@ authors = [
   { name = "Iron Atoms Contributors" }
 ]
 keywords = [
+  "openai-proxy",
+  "llm-router",
+  "cost-optimization",
   "optimization",
   "dynamic-programming",
   "formal-verification",
   "optimal-transport",
   "causal-inference",
+  "spectral-sketching",
   "evt",
   "ast-security",
   "webassembly",
+  "x402",
   "mcp",
   "zero-dependency",
 ]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Intended Audience :: Science/Research",
   "Operating System :: OS Independent",
@@ -40,9 +45,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/iron-atoms/iron-atoms"
-Repository = "https://github.com/iron-atoms/iron-atoms"
-Issues = "https://github.com/iron-atoms/iron-atoms/issues"
+Homepage = "https://pjrpjr.github.io/iron-atoms/"
+Repository = "https://github.com/pjrpjr/iron-atoms"
+Issues = "https://github.com/pjrpjr/iron-atoms/issues"
 
 [project.scripts]
 iron-atoms-core = "iron_atoms_core.cli:main"

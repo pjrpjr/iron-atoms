@@ -19,6 +19,13 @@ from .bundle import (
     load_openapi_schema,
     verify_bundle_integrity,
 )
+from .router import (
+    DEFAULT_UPSTREAM_BASE_URL,
+    IronRouterEngine,
+    PricingCatalog,
+    start_proxy_server,
+)
+from .x402 import BASE_MAINNET_USDC_DOMAIN_SEPARATOR, compute_eip712_domain_separator
 
 
 def _node_inline_verify_script() -> str:
@@ -130,7 +137,7 @@ def run_wasm_verification(*, binary_only: bool = False, node_bin: str = "node") 
 
 
 def run_doctor() -> dict[str, Any]:
-    """Self-diagnose all 7 mathematical atoms, packaged asset SHA-256s, and `<64KB` WASM binary."""
+    """Self-diagnose all 8 mathematical atoms, Iron-Router, x402 EIP-712, asset SHA-256s, and <64KB WASM."""
     integrity = verify_bundle_integrity()
     atom_checks: dict[str, bool] = {}
 
@@ -171,12 +178,55 @@ def run_doctor() -> dict[str, Any]:
     a7 = execute_atom("atom7_causal_bandit_core", {"op": "info"})
     atom_checks["atom7_causal_bandit_core"] = "aipw" in a7["ops"]
 
-    all_ok = integrity["ok"] and all(atom_checks.values()) and len(ATOM_REGISTRY) == 7
+    a8 = execute_atom("atom8_streaming_spectral_core", {
+        "op": "frequent_directions",
+        "rows": [[3.0, 0.0, 0.0], [2.5, 0.2, 0.0], [0.0, 1.5, 0.1], [2.8, 0.1, 0.0]],
+        "sketch_size": 2,
+        "top_k": 2,
+    })
+    atom_checks["atom8_streaming_spectral_core"] = (
+        len(a8["singular_values"]) == 2 and a8["singular_values"][0] > a8["singular_values"][1] > 0.0
+    )
+
+    router = IronRouterEngine(dry_run_route=True)
+    decision = router.route({
+        "model": "openai/gpt-4o",
+        "messages": [{"role": "user", "content": "Summarize Pareto cost-cliff routing in 3 bullets."}],
+    })
+    router_ok = (
+        router.catalog.model_count >= 400
+        and router.catalog.gpu_offer_count >= 400
+        and decision.saved_pct >= 60.0
+        and decision.routed_usd < decision.baseline_usd
+    )
+
+    x402_ok = ("0x" + compute_eip712_domain_separator().hex()) == BASE_MAINNET_USDC_DOMAIN_SEPARATOR
+
+    all_ok = (
+        integrity["ok"]
+        and all(atom_checks.values())
+        and len(ATOM_REGISTRY) == 8
+        and router_ok
+        and x402_ok
+    )
     return {
         "ok": all_ok,
         "version": __version__,
         "atoms_registered": len(ATOM_REGISTRY),
         "atom_smoke_checks": atom_checks,
+        "iron_router": {
+            "ok": router_ok,
+            "catalog_models": router.catalog.model_count,
+            "catalog_gpus": router.catalog.gpu_offer_count,
+            "sample_route": {
+                "requested_model": decision.requested_model,
+                "selected_model": decision.selected_model,
+                "saved_pct": round(decision.saved_pct, 2),
+                "baseline_usd": round(decision.baseline_usd, 6),
+                "routed_usd": round(decision.routed_usd, 6),
+            },
+        },
+        "x402_eip712_ok": x402_ok,
         "integrity": integrity,
     }
 
@@ -184,13 +234,46 @@ def run_doctor() -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="iron-atoms-core",
-        description="Zero-dependency CLI for Iron Atoms Core (Atoms 1-7 + <64KB WASM + AST Security Scanner)",
+        description="Zero-dependency CLI for Iron Atoms Core v2.0.0 (Iron-Router Proxy + 8/8 Atoms + <64KB WASM + x402)",
     )
     parser.add_argument("--version", action="version", version=f"iron-atoms-core {__version__}")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("doctor", help="Verify all 7 atoms, packaged SHA-256 integrity, and <64KB WASM binary")
-    sub.add_parser("atoms", help="List all 7 registered mathematical micro-kernels")
+    sub.add_parser("doctor", help="Verify all 8 atoms, Iron-Router, x402 EIP-712, asset SHA-256s, and <64KB WASM")
+    sub.add_parser("atoms", help="List all 8 registered mathematical micro-kernels")
+
+    p_proxy = sub.add_parser(
+        "proxy",
+        help="Run Iron-Router OpenAI-compatible 1-line OPENAI_BASE_URL cost-saving proxy (60-90%% API savings)",
+    )
+    p_proxy.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    p_proxy.add_argument("--port", type=int, default=8787, help="Bind port (default: 8787)")
+    p_proxy.add_argument(
+        "--upstream",
+        default=DEFAULT_UPSTREAM_BASE_URL,
+        help=f"Upstream OpenAI-compatible base URL (default: {DEFAULT_UPSTREAM_BASE_URL})",
+    )
+    p_proxy.add_argument(
+        "--upstream-api-key-env",
+        default="",
+        help="Optional env var name holding upstream bearer key if client omits Authorization header",
+    )
+    p_proxy.add_argument(
+        "--policy",
+        choices=["balanced", "economy", "coding", "reasoning", "frontier"],
+        default="balanced",
+        help="Default Pareto routing tier (default: balanced)",
+    )
+    p_proxy.add_argument("--refresh", action="store_true", help="Refresh live OpenRouter pricing catalog on startup")
+    p_proxy.add_argument(
+        "--dry-run-route",
+        action="store_true",
+        help="Compute Pareto cost-cliff route & savings headers without forwarding to upstream",
+    )
+    p_proxy.add_argument("--model", default="openai/gpt-4o", help="Model for one-shot --dry-run-route CLI evaluation")
+    p_proxy.add_argument("--prompt", default="", help="Prompt for one-shot --dry-run-route CLI evaluation (exits immediately)")
+    p_proxy.add_argument("--max-tokens", type=int, default=1024, help="Expected completion tokens for one-shot --dry-run-route")
+    p_proxy.add_argument("--timeout", type=float, default=60.0, help="Upstream request timeout in seconds")
 
     p_ast = sub.add_parser("ast-scan", help="Run Atom-2 zero-regex Pure-AST security scan on a Python file or directory")
     p_ast.add_argument("target", help="Python file or directory to scan")
@@ -215,6 +298,59 @@ def main(argv: Sequence[str] | None = None) -> int:
         rep = run_doctor()
         sys.stdout.write(json.dumps(rep, ensure_ascii=False, indent=2) + "\n")
         return 0 if rep["ok"] else 1
+
+    if args.cmd == "proxy":
+        if args.dry_run_route and args.prompt:
+            catalog = PricingCatalog()
+            refresh_res = catalog.refresh_live_openrouter(timeout_sec=min(12.0, args.timeout)) if args.refresh else None
+            engine = IronRouterEngine(catalog=catalog, default_policy=args.policy, dry_run_route=True)
+            decision = engine.route({
+                "model": args.model,
+                "max_tokens": args.max_tokens,
+                "messages": [{"role": "user", "content": args.prompt}],
+            })
+            out_doc: dict[str, Any] = {
+                "ok": True,
+                "mode": "dry_run_route",
+                "decision": decision.to_dict(),
+                "headers": decision.response_headers(),
+                "gpu_build_vs_buy_hint": catalog.gpu_build_vs_buy_hint(),
+            }
+            if refresh_res is not None:
+                out_doc["live_refresh"] = refresh_res
+            sys.stdout.write(json.dumps(out_doc, ensure_ascii=False, indent=2) + "\n")
+            return 0
+
+        srv = start_proxy_server(
+            host=args.host,
+            port=args.port,
+            upstream_base_url=args.upstream,
+            upstream_api_key_env=args.upstream_api_key_env,
+            default_policy=args.policy,
+            dry_run_route=bool(args.dry_run_route),
+            refresh_catalog=bool(args.refresh),
+            timeout_sec=args.timeout,
+        )
+        host_bound, port_bound = srv.server_address[:2]
+        banner = {
+            "ok": True,
+            "service": "iron-router",
+            "version": __version__,
+            "openai_base_url": f"http://{host_bound}:{port_bound}/v1",
+            "upstream": srv.upstream_base_url,
+            "policy": args.policy,
+            "dry_run_route": bool(args.dry_run_route),
+            "catalog": srv.engine.catalog.metadata,
+        }
+        sys.stdout.write(json.dumps(banner, ensure_ascii=False, indent=2) + "\n")
+        sys.stdout.flush()
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            srv.server_close()
+        return 0
 
     if args.cmd == "ast-scan":
         rep = atom2_active_interrogator.scan_python_tree(args.target)

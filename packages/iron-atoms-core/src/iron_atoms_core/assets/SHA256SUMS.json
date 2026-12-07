@@ -1,5 +1,5 @@
 {
-  "bundle_version": "1.0.0",
+  "bundle_version": "2.0.0",
   "files": {
     "wasm/iron_atoms_core.wasm": {
       "bytes": 47002,
@@ -20,6 +20,10 @@
     "mcp_tools_schema.json": {
       "bytes": 17699,
       "sha256": "2364e9e0ca58538dfa7cd392aa2d43f612fbadd29827f7caf6227f20bee71952"
+    },
+    "pricing_snapshot.json": {
+      "bytes": 153884,
+      "sha256": "3daabb0f51b958507a64f56ea1dc9374d36e7d09e84b298088188207e8047c44"
     }
   }
 }

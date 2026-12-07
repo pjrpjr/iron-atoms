@@ -1,2 +1,3 @@
-8d03db5cf71bd0f5d7ff159260bf89c0492d72c8204980f1dacd43f5a157db3b  iron_atoms_core-1.0.0-py3-none-any.whl
-51797c6aae26af1eea0e71ad0a72865eb37f0d06fe7943bc6ac9a49a5c4ad38e  iron_atoms_core-1.0.0.tar.gz
+d385a8b675565ab4d0dda4b0fee27cf70fade3d1e5fa64bced9579cda3b5e4b2  iron_atoms_core-2.0.0-py3-none-any.whl
+170aefd17f1cc69dcc4fc2b0b720ec254db797dd073899ac565a2998832f3922  iron_atoms_core-2.0.0.tar.gz
+c2f08e691e65f4dfc76e2cab31f7e9a7ed7165eeef45695dcd831ed4389d6ca5  iron_atoms_core.wasm
