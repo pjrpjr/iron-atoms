@@ -46,6 +46,7 @@ jobs:
           /tmp/venv_wheel/bin/python -m pip install --no-index --no-deps dist_ci/iron_atoms_core-*.whl
           /tmp/venv_wheel/bin/iron-atoms-core doctor
           /tmp/venv_wheel/bin/iron-atoms-core proxy --dry-run-route --model anthropic/claude-sonnet-4.6 --prompt "Write a binary search tree in Python with unit tests."
+          /tmp/venv_wheel/bin/iron-atoms-core clearing-quote --model anthropic/claude-sonnet-4.6 --monthly-requests 200000 --sign
           /tmp/venv_wheel/bin/iron-atoms-core wasm-verify --binary-only
           /tmp/venv_wheel/bin/python -W error::ResourceWarning -m unittest discover -s packages/iron-atoms-core/tests -v
       - name: Verify sdist clean build & install (offline --no-build-isolation)
@@ -53,7 +54,7 @@ jobs:
           python3 -m venv /tmp/venv_sdist
           /tmp/venv_sdist/bin/python -m pip install "setuptools>=77.0.3"
           /tmp/venv_sdist/bin/python -m pip install --no-build-isolation --no-deps dist_ci/iron_atoms_core-*.tar.gz
-          /tmp/venv_sdist/bin/python -W error::ResourceWarning -c "import iron_atoms_core as iac; assert len(iac.ATOM_REGISTRY) == 8; assert iac.__version__ == '2.0.0'; print(iac.__version__)"
+          /tmp/venv_sdist/bin/python -W error::ResourceWarning -c "import tomllib, iron_atoms_core as iac; exp = tomllib.loads(open('packages/iron-atoms-core/pyproject.toml', encoding='utf-8').read())['project']['version']; assert len(iac.ATOM_REGISTRY) == 8; assert iac.__version__ == exp, (iac.__version__, exp); print(iac.__version__)"
       - name: Audit built wheel and sdist archives for leaks
         run: |
           python3 -W error::ResourceWarning scripts/release_security_audit.py --root . --archives-dir dist_ci --strict
