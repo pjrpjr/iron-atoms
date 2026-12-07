@@ -646,6 +646,46 @@ class TestIronRouterProxy(unittest.TestCase):
         self.assertFalse(ok_t)
         self.assertEqual(reason_t, "PAYLOAD_SHA256_MISMATCH")
 
+    def test_stdio_mcp_server_initialize_list_and_call(self) -> None:
+        import io
+        from iron_atoms_core import serve_stdio
+
+        reqs = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                    "name": "iron_router_route",
+                    "arguments": {"model": "anthropic/claude-sonnet-4.6", "policy": "coding"},
+                },
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {
+                    "name": "iron_router_clearing_quote",
+                    "arguments": {"baseline_model": "anthropic/claude-sonnet-4.6", "monthly_requests": 100000, "sign": True},
+                },
+            },
+        ]
+        raw_in = ("\n".join(json.dumps(r) for r in reqs) + "\n").encode("utf-8")
+        out_buf = io.BytesIO()
+        rc = serve_stdio(io.BytesIO(raw_in), out_buf)
+        self.assertEqual(rc, 0)
+        lines = [json.loads(l) for l in out_buf.getvalue().decode("utf-8").splitlines() if l.strip()]
+        self.assertEqual(len(lines), 4)
+        self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "io.github.pjrpjr/iron-atoms")
+        self.assertEqual(len(lines[1]["result"]["tools"]), 4)
+        self.assertFalse(lines[2]["result"]["isError"])
+        self.assertGreater(lines[2]["result"]["structuredContent"]["decision"]["saved_pct"], 50.0)
+        self.assertFalse(lines[3]["result"]["isError"])
+        self.assertIn("verifiable_savings_receipt", lines[3]["result"]["structuredContent"])
+
 
 if __name__ == "__main__":
     unittest.main()

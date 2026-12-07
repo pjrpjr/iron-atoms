@@ -45,6 +45,11 @@ from .clearing import (
     sign_clearing_receipt_ed25519,
     verify_clearing_receipt_ed25519,
 )
+from .mcp_server import (
+    MCP_PROTOCOL_VERSION,
+    handle_jsonrpc_message,
+    serve_stdio,
+)
 from .router import (
     DEFAULT_UPSTREAM_BASE_URL,
     EProcessCircuitBreaker,
@@ -112,7 +117,7 @@ from .x402 import (
     select_verified_requirement,
 )
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "__version__",
@@ -149,6 +154,7 @@ __all__ = [
     "IronRouterEngine",
     "IronRouterHTTPServer",
     "KernelManifest",
+    "MCP_PROTOCOL_VERSION",
     "ModelQuote",
     "OfflineTestSecp256k1Signer",
     "PaymentChallenge",
@@ -189,6 +195,7 @@ __all__ = [
     "extract_raw_http_receipts",
     "get_asset_bytes",
     "get_asset_text",
+    "handle_jsonrpc_message",
     "inspect_wasm_binary",
     "is_valid_sha256_hex",
     "keccak256",
@@ -203,6 +210,7 @@ __all__ = [
     "redact_secrets",
     "resolve_atom_id",
     "select_verified_requirement",
+    "serve_stdio",
     "sign_clearing_receipt_ed25519",
     "start_proxy_server",
     "validate_kernel_bundle",

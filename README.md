@@ -1,28 +1,37 @@
-# Iron Atoms `v2.1.0` — Iron-Router LLM Cost Proxy, Ed25519 Savings Clearing, 8/8 Micro-Kernels & `<64 KB` WASM Runtime
+# Iron Atoms `v2.2.0` — Iron-Router LLM Cost Proxy, Standalone MCP Server, Ed25519 Savings Clearing & `<64 KB` WASM Runtime
 
 > **1-Line Drop-In AI API Cost Slasher (`Iron-Router`)**: `OPENAI_BASE_URL=http://127.0.0.1:8787/v1` — cut OpenAI / Claude / Gemini API spend by **60–95%** with **zero third-party dependencies**.  
 > **Product Homepage**: https://pjrpjr.github.io/iron-atoms/  
 > **Interactive 47 KB Rust WASM Playground**: https://pjrpjr.github.io/iron-atoms/playground.html  
-> **Official MCP Registry (`v2.0.0`)**: `io.github.pjrpjr/iron-atoms` · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms)  
-> **Live Base Mainnet USDC x402 Clearinghouse**: `https://store-v2.206.189.67.53.sslip.io/card/iron_router_compile_out_spend_clearing_v1`
+> **Official MCP Registry (`v2.2.0` OCI + HTTP)**: `io.github.pjrpjr/iron-atoms` · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms)  
+> **Multi-Arch Docker (GHCR)**: `ghcr.io/pjrpjr/iron-atoms:latest` · **Homebrew**: `brew install pjrpjr/sovereign/iron-router`
 
 ---
 
-## 1. Flagship Compile-Out-Spend Proxy: `Iron-Router` (`iron-atoms-core proxy`)
+## 1. Flagship Compile-Out-Spend Proxy & MCP Server (`Iron-Router`)
 
 Point **any** OpenAI-compatible SDK, coding agent, Cursor/Cline/LangChain/CrewAI client, or shell pipeline at `Iron-Router` in 1 line:
 
 ```bash
-# Instant zero-install run directly from GitHub Release wheel via uvx:
-uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.1.0/iron_atoms_core-2.1.0-py3-none-any.whl \
+# Option A: Homebrew (macOS / Linux)
+brew install pjrpjr/sovereign/iron-router
+iron-router proxy --port 8787
+
+# Option B: Multi-arch Docker (GHCR, linux/amd64 + linux/arm64)
+docker run -p 8787:8787 ghcr.io/pjrpjr/iron-atoms:latest proxy --host 0.0.0.0 --port 8787
+
+# Option C: Instant zero-install run directly from GitHub Release wheel via uvx:
+uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.2.0/iron_atoms_core-2.2.0-py3-none-any.whl \
   iron-atoms-core proxy --port 8787
 
 # Then point any OpenAI SDK / Agent at Iron-Router:
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 
+# Run standalone zero-dependency STDIO MCP server (Claude Desktop / Cursor / Windsurf):
+docker run -i --rm ghcr.io/pjrpjr/iron-atoms:latest mcp-serve
+
 # Generate an exact-Fraction monthly/annual savings quote & Ed25519 verifiable receipt offline:
-uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.1.0/iron_atoms_core-2.1.0-py3-none-any.whl \
-  iron-atoms-core clearing-quote --model anthropic/claude-sonnet-4.6 --monthly-requests 200000 --sign
+iron-router clearing-quote --model anthropic/claude-sonnet-4.6 --monthly-requests 200000 --sign
 ```
 
 Test routing savings immediately without spending a single cent (`--dry-run-route`, 100% offline-capable):

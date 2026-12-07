@@ -23,6 +23,7 @@ from .clearing import (
     compute_exact_clearing_quote,
     sign_clearing_receipt_ed25519,
 )
+from .mcp_server import serve_stdio
 from .router import (
     DEFAULT_UPSTREAM_BASE_URL,
     IronRouterEngine,
@@ -306,6 +307,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_cq.add_argument("--sign", action="store_true", help="Sign canonical savings receipt with Ed25519 via OpenSSL")
     p_cq.add_argument("--key-path", default="", help="Optional 0600 Ed25519 private key PEM path for --sign")
 
+    sub.add_parser(
+        "mcp-serve",
+        help="Run standalone zero-dependency JSON-RPC 2.0 STDIO MCP server (4 Iron-Router & math kernel tools)",
+    )
+
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.cmd == "atoms":
@@ -407,6 +413,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         sys.stdout.write(json.dumps(quote, ensure_ascii=False, indent=2) + "\n")
         return 0
+
+    if args.cmd == "mcp-serve":
+        return serve_stdio()
 
     return 2
 
