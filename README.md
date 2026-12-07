@@ -1,9 +1,10 @@
-# Iron Atoms `v2.2.0` — Iron-Router LLM Cost Proxy, Standalone MCP Server, Ed25519 Savings Clearing & `<64 KB` WASM Runtime
+# Iron Atoms `v2.2.1` — Iron-Router LLM Cost Proxy, Standalone MCP Server, Ed25519 Savings Clearing & `<64 KB` WASM Runtime
 
 > **1-Line Drop-In AI API Cost Slasher (`Iron-Router`)**: `OPENAI_BASE_URL=http://127.0.0.1:8787/v1` — cut OpenAI / Claude / Gemini API spend by **60–95%** with **zero third-party dependencies**.  
 > **Product Homepage**: https://pjrpjr.github.io/iron-atoms/  
 > **Interactive 47 KB Rust WASM Playground**: https://pjrpjr.github.io/iron-atoms/playground.html  
-> **Official MCP Registry (`v2.2.0` OCI + HTTP)**: `io.github.pjrpjr/iron-atoms` · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms)  
+> **Direct Hosted x402 Clearing MCP (Base Mainnet USDC, HTTP 402)**: `https://bazaar.fastmesh.dev/x402/cards/iron_router_compile_out_spend_clearing_v1/mcp`  
+> **Official MCP Registry (`v2.2.1` OCI + Streamable HTTP)**: `io.github.pjrpjr/iron-atoms` · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms)  
 > **Multi-Arch Docker (GHCR)**: `ghcr.io/pjrpjr/iron-atoms:latest` · **Homebrew**: `brew install pjrpjr/sovereign/iron-router`
 
 ---
@@ -21,7 +22,7 @@ iron-router proxy --port 8787
 docker run -p 8787:8787 ghcr.io/pjrpjr/iron-atoms:latest proxy --host 0.0.0.0 --port 8787
 
 # Option C: Instant zero-install run directly from GitHub Release wheel via uvx:
-uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.2.0/iron_atoms_core-2.2.0-py3-none-any.whl \
+uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.2.1/iron_atoms_core-2.2.1-py3-none-any.whl \
   iron-atoms-core proxy --port 8787
 
 # Then point any OpenAI SDK / Agent at Iron-Router:

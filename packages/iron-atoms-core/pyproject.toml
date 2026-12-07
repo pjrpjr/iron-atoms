@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iron-atoms-core"
-version = "2.2.0"
+version = "2.2.1"
 description = "Zero-dependency Iron-Router OpenAI-compatible cost-saving proxy (60-95% API savings), exact-Fraction Ed25519 savings clearing receipts, 8/8 mathematical micro-kernels, <64KB Rust/WASM edge runtime, and x402 USDC client SDK"
 readme = "README.md"
 requires-python = ">=3.12"

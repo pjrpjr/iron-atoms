@@ -1,4 +1,4 @@
-"""Zero-Dependency Pure-Python STDIO MCP Server for Iron-Router & Iron Atoms (`v2.2.0`).
+"""Zero-Dependency Pure-Python STDIO MCP Server for Iron-Router & Iron Atoms (`v2.2.1`).
 
 Implements Model Context Protocol (`2025-06-18`) JSON-RPC 2.0 over stdin/stdout with zero
 third-party dependencies. Supports both newline-delimited JSON-RPC and `Content-Length`
@@ -19,7 +19,7 @@ from .router import IronRouterEngine, PricingCatalog
 
 MCP_PROTOCOL_VERSION = "2025-06-18"
 SERVER_NAME = "io.github.pjrpjr/iron-atoms"
-SERVER_VERSION = "2.2.0"
+SERVER_VERSION = "2.2.1"
 MAX_FRAME_BYTES = 4 * 1024 * 1024
 
 _TOOLS_SPEC: list[dict[str, Any]] = [
@@ -205,7 +205,7 @@ def _dispatch_tool(name: str, arguments: Mapping[str, Any]) -> dict[str, Any]:
             "gpu_build_vs_buy_hint": cat.gpu_build_vs_buy_hint(),
             "x402_clearing_upgrade": {
                 "card_id": "iron_router_compile_out_spend_clearing_v1",
-                "gateway": "https://store-v2.206.189.67.53.sslip.io/mcp",
+                "gateway": "https://bazaar.fastmesh.dev/x402/cards/iron_router_compile_out_spend_clearing_v1/mcp",
                 "homepage": "https://pjrpjr.github.io/iron-atoms/",
             },
         }

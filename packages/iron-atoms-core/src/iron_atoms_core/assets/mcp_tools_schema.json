@@ -1,7 +1,7 @@
 {
   "schema_version": "1.4.0",
   "protocol": "model-context-protocol",
-  "mcp_endpoint": "https://store-v2.206.189.67.53.sslip.io/mcp",
+  "mcp_endpoint": "https://bazaar.fastmesh.dev/mcp",
   "transport": "streamable-http",
   "auth": {
     "header": "Authorization",
@@ -11,7 +11,7 @@
   "mcp_client_config_example": {
     "mcpServers": {
       "causal-bazaar-iron-atoms": {
-        "url": "https://store-v2.206.189.67.53.sslip.io/mcp",
+        "url": "https://bazaar.fastmesh.dev/mcp",
         "headers": {
           "Authorization": "Bearer ${BAZAAR_API_KEY}"
         }

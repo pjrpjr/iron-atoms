@@ -36,7 +36,7 @@ import urllib.request
 from typing import Any, Callable
 
 SDK_VERSION = "2.0.0"
-DEFAULT_BASE_URL = "https://store-v2.206.189.67.53.sslip.io"
+DEFAULT_BASE_URL = "https://bazaar.fastmesh.dev"
 BASE_MAINNET_CHAIN_ID = 8453
 BASE_MAINNET_NETWORK = "eip155:8453"
 # Canonical public Circle USDC ERC-20 contract on Base Mainnet (chainId 8453)

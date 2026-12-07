@@ -1,6 +1,6 @@
 """Zero-Dependency Python 3.12+ SDK for the Iron Atoms Public Causal Bazaar Fleet.
 
-Covers all 7 live public cards on Causal Bazaar (https://store-v2.206.189.67.53.sslip.io):
+Covers all 7 live public cards on Causal Bazaar (https://bazaar.fastmesh.dev):
   Free ($0/call) Public Tier:
     1. iron_triangle_100x_weapons_suite         (15 actions across Atoms 1-4 + L3 Watchtower)
     2. eu_10zone_neg_power_arb_oracle           (EU Bellman DP neg-price arb & E-Process radar)
@@ -34,7 +34,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-DEFAULT_STORE_URL = os.environ.get("IRON_ATOMS_GATEWAY_URL", "https://store-v2.206.189.67.53.sslip.io")
+DEFAULT_STORE_URL = os.environ.get("IRON_ATOMS_GATEWAY_URL", "https://bazaar.fastmesh.dev")
 DEFAULT_KEY_FILE = Path(os.environ.get("IRON_ATOMS_KEY_FILE", "~/.iron-atoms/api_key"))
 
 CARD_WEAPONS_SUITE = "iron_triangle_100x_weapons_suite"

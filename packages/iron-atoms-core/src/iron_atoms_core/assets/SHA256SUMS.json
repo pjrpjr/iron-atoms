@@ -14,12 +14,12 @@
       "sha256": "f700ca5175989b926b2a688940cdb6905af5e8e2f8aed7b9c3fbb5314e1ef054"
     },
     "openapi.json": {
-      "bytes": 35649,
-      "sha256": "55065650c52bdc78b03c274c56474f0f336b38341eed08ff6bb891ab145236db"
+      "bytes": 35637,
+      "sha256": "f97e97e44d34cbec7e98d133e01eecbe1766de3a7da014d93c6cd4b3e7f97a4d"
     },
     "mcp_tools_schema.json": {
-      "bytes": 17699,
-      "sha256": "2364e9e0ca58538dfa7cd392aa2d43f612fbadd29827f7caf6227f20bee71952"
+      "bytes": 17675,
+      "sha256": "12238497957155dd5555e66e956510753d054e2017d7ac426c47d031653d8f30"
     },
     "pricing_snapshot.json": {
       "bytes": 153884,

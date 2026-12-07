@@ -8,7 +8,7 @@
   },
   "servers": [
     {
-      "url": "https://store-v2.206.189.67.53.sslip.io",
+      "url": "https://bazaar.fastmesh.dev",
       "description": "Live Public Causal Bazaar Gateway"
     }
   ],

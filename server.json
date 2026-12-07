@@ -3,7 +3,7 @@
   "name": "io.github.pjrpjr/iron-atoms",
   "title": "Iron-Router & Hypergraph x402 Compute Clearing MCP",
   "description": "Drop-in OpenAI cost router (60-95% LLM savings), Ed25519 clearing & Base USDC x402 MCP.",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "websiteUrl": "https://pjrpjr.github.io/iron-atoms/",
   "repository": {
     "url": "https://github.com/pjrpjr/iron-atoms",
@@ -13,7 +13,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/pjrpjr/iron-atoms:2.2.0",
+      "identifier": "ghcr.io/pjrpjr/iron-atoms:2.2.1",
       "transport": {
         "type": "stdio"
       }
@@ -22,21 +22,25 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://store-v2.206.189.67.53.sslip.io/mcp",
+      "url": "https://bazaar.fastmesh.dev/x402/cards/iron_router_compile_out_spend_clearing_v1/mcp",
       "headers": [
         {
           "name": "Authorization",
-          "description": "Optional Bearer token for paid Base Mainnet USDC x402 execution",
+          "description": "Optional Bearer token or Base Mainnet USDC x402 payment header for direct per-card clearing execution",
           "value": "Bearer {bazaar_api_key}",
           "isSecret": true,
           "variables": {
             "bazaar_api_key": {
-              "description": "Prepaid API key obtained via bazaar login or Base Mainnet USDC x402 top-up",
+              "description": "Optional prepaid API key (unpaid calls receive standard HTTP 402 Base Mainnet USDC x402 challenge)",
               "isSecret": true
             }
           }
         }
       ]
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://bazaar.fastmesh.dev/mcp/"
     }
   ],
   "_meta": {
@@ -46,11 +50,12 @@
       "llms_txt": "https://pjrpjr.github.io/iron-atoms/llms.txt",
       "agent_card": "https://pjrpjr.github.io/iron-atoms/agent-card.json",
       "mcp_registry_catalog": "https://pjrpjr.github.io/iron-atoms/mcp-registry.json",
-      "github_release": "https://github.com/pjrpjr/iron-atoms/releases/tag/v2.2.0",
+      "github_release": "https://github.com/pjrpjr/iron-atoms/releases/tag/v2.2.1",
       "glama_connector": "https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms",
       "homebrew_install": "brew install pjrpjr/sovereign/iron-router",
-      "docker_proxy_cmd": "docker run -p 8787:8787 ghcr.io/pjrpjr/iron-atoms:2.2.0 proxy --host 0.0.0.0 --port 8787",
-      "x402_info": "https://store-v2.206.189.67.53.sslip.io/x402/info",
+      "docker_proxy_cmd": "docker run -p 8787:8787 ghcr.io/pjrpjr/iron-atoms:2.2.1 proxy --host 0.0.0.0 --port 8787",
+      "direct_x402_card_mcp": "https://bazaar.fastmesh.dev/x402/cards/iron_router_compile_out_spend_clearing_v1/mcp",
+      "x402_info": "https://bazaar.fastmesh.dev/x402/info",
       "x402_network": "eip155:8453",
       "zero_external_dependencies": true,
       "stdio_tools": [
