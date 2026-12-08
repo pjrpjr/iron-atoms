@@ -1,6 +1,7 @@
 # Iron Atoms `v2.2.2` — Iron-Router LLM Cost Proxy, Standalone MCP Server, Dual-Rail Fiat/x402 Clearing & `<64 KB` WASM Runtime
 
-> **1-Line Drop-In AI API Cost Slasher (`Iron-Router`)**: `OPENAI_BASE_URL=http://127.0.0.1:8787/v1` — cut OpenAI / Claude / Gemini API spend by **60–95%** with **zero third-party dependencies**.  
+> **1-Line Drop-In AI API Cost Slasher (`Iron-Router`)**: `OPENAI_BASE_URL=https://ironrouter.fastmesh.dev/v1` (zero-install hosted proxy, free-tier default or BYOK + signed savings receipts) or self-host locally at `http://127.0.0.1:8787/v1` — cut OpenAI / Claude / Gemini API spend by **60–95%** with **zero third-party dependencies**.  
+> **Live Hosted Proxy Health**: https://ironrouter.fastmesh.dev/health  
 > **Product Homepage**: https://pjrpjr.github.io/iron-atoms/  
 > **Interactive 47 KB Rust WASM Playground**: https://pjrpjr.github.io/iron-atoms/playground.html  
 > **Hosted Clearing Top-Up (Credit Card / Apple Pay `$9/$19/$49/$79/$199/$249`, zero crypto required)**: https://bazaar.fastmesh.dev/wallet  
@@ -15,18 +16,24 @@
 Point **any** OpenAI-compatible SDK, coding agent, Cursor/Cline/LangChain/CrewAI client, or shell pipeline at `Iron-Router` in 1 line:
 
 ```bash
-# Option A: Homebrew (macOS / Linux)
+# Option A: Instant Hosted Public Proxy (zero install, free-tier or BYOK, live signed savings receipts)
+export OPENAI_BASE_URL=https://ironrouter.fastmesh.dev/v1
+curl -s https://ironrouter.fastmesh.dev/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-4o","messages":[{"role":"user","content":"Hello"}]}'
+
+# Option B: Self-Host via Homebrew (macOS / Linux)
 brew install pjrpjr/sovereign/iron-router
 iron-router proxy --port 8787
 
-# Option B: Multi-arch Docker (GHCR, linux/amd64 + linux/arm64)
+# Option C: Multi-arch Docker (GHCR, linux/amd64 + linux/arm64)
 docker run -p 8787:8787 ghcr.io/pjrpjr/iron-atoms:latest proxy --host 0.0.0.0 --port 8787
 
-# Option C: Instant zero-install run directly from GitHub Release wheel via uvx:
+# Option D: Instant zero-install local proxy directly from GitHub Release wheel via uvx:
 uvx --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.2.2/iron_atoms_core-2.2.2-py3-none-any.whl \
   iron-atoms-core proxy --port 8787
 
-# Then point any OpenAI SDK / Agent at Iron-Router:
+# Then point any OpenAI SDK / Agent at your local Iron-Router (or hosted https://ironrouter.fastmesh.dev/v1):
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 
 # Run standalone zero-dependency STDIO MCP server (Claude Desktop / Cursor / Windsurf):
@@ -97,11 +104,11 @@ with X402BazaarClient() as client:
 
 ## 5. Quickstart & Verification
 
-### Python (`iron-atoms-core` `v2.0.0`)
+### Python (`iron-atoms-core` `v2.2.2`)
 
 ```bash
 # Run directly with uvx (zero install) or pip install from Release wheel:
-uvx --no-cache --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.0.0/iron_atoms_core-2.0.0-py3-none-any.whl iron-atoms-core doctor
+uvx --no-cache --from https://github.com/pjrpjr/iron-atoms/releases/download/v2.2.2/iron_atoms_core-2.2.2-py3-none-any.whl iron-atoms-core doctor
 
 # CLI commands:
 iron-atoms-core doctor
