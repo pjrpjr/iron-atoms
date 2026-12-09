@@ -4,7 +4,7 @@
 > **Live Hosted Proxy Health**: https://ironrouter.fastmesh.dev/health  
 > **Product Homepage**: https://pjrpjr.github.io/iron-atoms/  
 > **Interactive 47 KB Rust WASM Playground**: https://pjrpjr.github.io/iron-atoms/playground.html  
-> **Hosted Clearing Top-Up (Credit Card / Apple Pay `$9/$19/$49/$79/$199/$249`, zero crypto required)**: https://bazaar.fastmesh.dev/wallet  
+> **Instant 1-Click Card / Apple Pay Checkout (No Login Wall)**: [$9 Starter (1,000 Credits)](https://www.creem.io/product/prod_dSJzhskuczwmXFNUQrBcj) · [$49/mo Pro (7,500 Credits/mo)](https://www.creem.io/product/prod_6A983quhQWiEb8d2R163H0) · [$79 Prepaid Wallet (+15%)](https://www.creem.io/product/prod_4TXd1wGn4p1yOlHy9YEfqe) · [$199 Team Scale (40,000 Credits)](https://www.creem.io/product/prod_N8uVpvCs1AFkXfw2rWkeZ) · [API Wallet](https://bazaar.fastmesh.dev/wallet)  
 > **1-Click Direct Streamable HTTP MCP (Card/Apple Pay or Base Mainnet USDC x402, `$0` on failed proof)**: `https://bazaar.fastmesh.dev/x402/cards/iron_router_compile_out_spend_clearing_v1/mcp`  
 > **Official MCP Registry (`v2.2.2` OCI + Streamable HTTP)**: `io.github.pjrpjr/iron-atoms` · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.pjrpjr/iron-atoms)  
 > **Multi-Arch Docker (GHCR)**: `ghcr.io/pjrpjr/iron-atoms:latest` · **Homebrew**: `brew install pjrpjr/sovereign/iron-router`
