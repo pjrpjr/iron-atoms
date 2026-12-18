@@ -1,5 +1,7 @@
 # Iron Atoms `v2.2.2` — Iron-Router LLM Cost Proxy, Standalone MCP Server, Dual-Rail Fiat/x402 Clearing & `<64 KB` WASM Runtime
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-pjrpjr-iron-atoms-f5134059/badge.svg)](https://www.tensorblock.co/mcp/servers/github-pjrpjr-iron-atoms-f5134059)
+
 > **1-Line Drop-In AI API Cost Slasher (`Iron-Router`)**: `OPENAI_BASE_URL=https://ironrouter.fastmesh.dev/v1` (zero-install hosted proxy, free-tier default or BYOK + signed savings receipts) or self-host locally at `http://127.0.0.1:8787/v1` — cut OpenAI / Claude / Gemini API spend by **60–95%** with **zero third-party dependencies**.  
 > **Live Hosted Proxy Health**: https://ironrouter.fastmesh.dev/health  
 > **Product Homepage**: https://pjrpjr.github.io/iron-atoms/  
